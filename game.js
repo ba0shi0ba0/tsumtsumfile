@@ -1,4 +1,5 @@
 import { registerDefinitions } from './tdk/core.js';
+import { getPaperFold, paperLocked, paperPhysicsPaused } from './tsums/paperFold/skill.js';
 import { getAutoChainSession, updateAutoChainClock } from './tsums/autoChain/skill.js';
 import { drawAutoChain } from './tsums/autoChain/visuals.js';
 import { getEvolution, evolutionLocked, evolutionOverdrive, updateEvolutionRaw, drawEvolution } from './tsums/evolutionTsum/skill.js';
@@ -5511,6 +5512,10 @@ class Game {
       this.triggerFan();
       return;
     }
+    if (this.myTsum?.id === 'paperFold' && [AI_AUTO_BUTTON_RECT, AI_LEARNING_BUTTON_RECT, AI_LEARNING_REPEAT_BUTTON_RECT, STRONGEST_MODE_BUTTON_RECT].some(rect => rectContains(rect, pos.x, pos.y))) {
+      this.pushCenterMessage('ペーパーフォールドは手動操作専用です', '#ffffff', 1);
+      return;
+    }
     if (this.tdkDefinition?.id === this.myTsum?.id && !this.tdkDefinition.modes.cpu && [AI_AUTO_BUTTON_RECT, AI_LEARNING_BUTTON_RECT, AI_LEARNING_REPEAT_BUTTON_RECT].some(rect => rectContains(rect, pos.x, pos.y))) {
       this.pushCenterMessage('TDK: CPU未対応', '#ffffff', 1);
       return;
@@ -5592,6 +5597,10 @@ class Game {
       return;
     }
     if (this.deferredSkillInput) {
+      return;
+    }
+    if (getPaperFold(this)) {
+      if (this.manualDragPointerId === event.pointerId) this.skillRuntime.dispatchTap(pos);
       return;
     }
     // A stationary contact must not own bomb input. Only an active trace does.
@@ -5711,6 +5720,7 @@ class Game {
   }
 
   onPointerMove(event) {
+    if (getPaperFold(this) && event.pointerId !== this.manualDragPointerId) return;
     if (this.heldBombInput) return;
     if (this.manualDragPointerId !== null && event.pointerId !== this.manualDragPointerId) {
       return;
@@ -5799,6 +5809,12 @@ class Game {
     if (this.state === "playing" && this.isCoingainInputLocked()) {
       return;
     }
+    if (getPaperFold(this) && event.type === "pointercancel") {
+      const d = getPaperFold(this).data;
+      if (d.phase === 'drawing') { d.stroke = []; d.phase = 'ready'; }
+      return;
+    }
+    if (this.paused && getPaperFold(this)) return;
     if (this.state === "playing" && this.inputRouter.handlePointerUp(this.dragPointer)) {
       return;
     }
@@ -6636,6 +6652,7 @@ class Game {
       skillTimingState: this.skillRuntime?.getTimingPauseState?.() || null
     });
     if (isLaserWeaveFiring(this) || getEvolution(this)?.data.event || getEvolution(this)?.data.queue.length) pauseState.clockPaused = true;
+    if (paperPhysicsPaused(this)) pauseState.physicsPaused = true;
     return pauseState;
   }
 
@@ -6704,7 +6721,7 @@ class Game {
   }
 
   isGameplayInputLocked({ ignoreActionLock = false } = {}) {
-    return evolutionLocked(this) || isLaserWeaveFiring(this) || (!!getLaserWeaveSession(this) && !!this.pendingClear) || !!this.dopaFlight || !!this.pendingClear?.meta?.dopa ||
+    return paperLocked(this) || evolutionLocked(this) || isLaserWeaveFiring(this) || (!!getLaserWeaveSession(this) && !!this.pendingClear) || !!this.dopaFlight || !!this.pendingClear?.meta?.dopa ||
       (!ignoreActionLock && !!this.actionLock) || !!this.skillRuntime?.isInputLocked?.();
   }
 
@@ -11083,6 +11100,10 @@ class Game {
     this.postChainCleanupSessionIds = [];
     this.myTsum = TSUM_TYPES[this.selectedMyTsumIndex];
     this.skillSystem.configure(this.myTsum, this.selectedSkillLevel);
+    if (this.myTsum.id === 'paperFold') {
+      this.disableAiModesForStrongestMode();
+      this.disableStrongestModeForAi();
+    }
     this.feverSystem.reset();
     this.comboSystem.reset();
     this.skillRuntime.reset();
@@ -11338,6 +11359,19 @@ class Game {
   }
 
   randomTsumType() {
+    if (this.paperFoldBlockedTypeId) {
+      const pool = this.availableTypes.map((type, i) => ({ type, weight: this.currentWeights[i] || 0 }))
+        .filter(e => e.type.id !== this.paperFoldBlockedTypeId);
+      // Conditional weights preserve the existing distribution after exclusion.
+      if (this.isCheatActive() && this.cheatSettings.myTsumChance != null) {
+        const myChance = this.cheatSettings.myTsumChance / 100;
+        const subCount = this.availableTypes.filter(t => t.id !== this.myTsum.id).length;
+        for (const e of pool) e.weight = e.type.id === this.myTsum.id ? myChance : (1 - myChance) / Math.max(1, subCount);
+      }
+      let roll = this.random() * pool.reduce((sum, e) => sum + e.weight, 0);
+      for (const e of pool) { roll -= e.weight; if (roll < 0) return e.type; }
+      return pool.at(-1)?.type || this.myTsum;
+    }
     if (this.isCheatActive() && this.cheatSettings.myTsumChance != null) {
       const myTypes = this.getCheatMyTsumTypes();
       const myIds = new Set(myTypes.map((type) => type.id));
@@ -11617,6 +11651,8 @@ class Game {
   }
 
   cancelInputForPause() {
+    const paper = getPaperFold(this)?.data;
+    if (paper?.phase === 'drawing') { paper.stroke = []; paper.phase = 'ready'; }
     this.heldBombInput = null;
     this.manualDragPointerId = null;
     this.manualDragPoint = null;
@@ -13274,7 +13310,9 @@ class Game {
       : this.getCheatCoinCorrection(correctionTypeOverride ? "skill" : "normal", correctionRoute, defaultCorrection);
     const table = COIN_CORRECTION_TABLE[`correction_${requestedCorrection}`]
       || this.createCoinCorrectionTable(requestedCorrection);
-    return { correctionType: `correction_${requestedCorrection}`, table: clearEvent?.meta?.dopa ? getDopaCoinTable(table) : table };
+    const paperMultiplier = clearEvent?.meta?.paperFoldMultiplier || 1;
+    const resolvedTable = paperMultiplier === 1 ? table : Object.fromEntries(Object.entries(table).map(([count, coins]) => [count, Math.round(coins * paperMultiplier)]));
+    return { correctionType: `correction_${requestedCorrection}`, table: clearEvent?.meta?.dopa ? getDopaCoinTable(table) : resolvedTable };
   }
 
   createCoinCorrectionTable(correction) {
@@ -13421,6 +13459,7 @@ class Game {
   }
 
   finishRun() {
+    if (getPaperFold(this)) return;
     if (getAutoChainSession(this)) { updateAutoChainClock(this); return; }
     if (this.state !== "playing" || this.runFinished) {
       return;
@@ -13789,6 +13828,7 @@ class Game {
       !this.pendingClear &&
       !isLaserWeaveFiring(this) &&
       !getLaserWeaveSession(this) &&
+      !getPaperFold(this) &&
       (this.coinFlights?.length || 0) > 0
     ) {
       return;

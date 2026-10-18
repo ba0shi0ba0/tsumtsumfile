@@ -1,0 +1,13 @@
+{
+  "checks": [
+    "activation removes one sub type and 500 weighted spawns exclude it",
+    "real mouse fold, manual pause, physics/input isolation and refill resume",
+    "real curved touch input and forced golden reverse rendering",
+    "touch cancellation never commits a fold",
+    "SL1–6 real input, award, natural expiry and normal-state restoration"
+  ],
+  "errors": [],
+  "naturalSkills": [],
+  "plays": [],
+  "method": "Chromium, seeded five-type boards, no items; real mouse/touch. QA gold forced only in screenshot. Natural skill starts with debug charge. Full plays never refill gauge or edit board; greedy bomb-first normal chains, vertical folds, 25 ms per sample. Gaston uses same normal chain bot without specialist optimisation. Not a human benchmark."
+}

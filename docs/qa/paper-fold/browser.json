@@ -1,0 +1,1091 @@
+{
+  "checks": [
+    "activation removes one sub type and 500 weighted spawns exclude it",
+    "real mouse fold, manual pause, physics/input isolation and refill resume",
+    "real curved touch input and forced golden reverse rendering",
+    "touch cancellation never commits a fold",
+    "SL1–6 real input, award, natural expiry and normal-state restoration",
+    "natural SL6 five-type complete skill with real timed mouse folds"
+  ],
+  "errors": [],
+  "naturalSkills": [
+    {
+      "folds": [
+        {
+          "cleared": 39,
+          "coins": 271,
+          "jackpot": false,
+          "baseCoins": 271,
+          "recoveryMs": 250,
+          "boost": 0
+        },
+        {
+          "cleared": 38,
+          "coins": 260,
+          "jackpot": false,
+          "baseCoins": 260,
+          "recoveryMs": 250,
+          "boost": 0.055
+        },
+        {
+          "cleared": 40,
+          "coins": 282,
+          "jackpot": false,
+          "baseCoins": 282,
+          "recoveryMs": 250,
+          "boost": 0.11
+        },
+        {
+          "cleared": 39,
+          "coins": 271,
+          "jackpot": false,
+          "baseCoins": 271,
+          "recoveryMs": 250,
+          "boost": 0.165
+        },
+        {
+          "cleared": 39,
+          "coins": 271,
+          "jackpot": false,
+          "baseCoins": 271,
+          "recoveryMs": 250,
+          "boost": 0.22
+        },
+        {
+          "cleared": 36,
+          "coins": 238,
+          "jackpot": false,
+          "baseCoins": 238,
+          "recoveryMs": 250,
+          "boost": 0.22
+        },
+        {
+          "cleared": 38,
+          "coins": 260,
+          "jackpot": false,
+          "baseCoins": 260,
+          "recoveryMs": 0,
+          "boost": 0.22
+        },
+        {
+          "cleared": 38,
+          "coins": 260,
+          "jackpot": false,
+          "baseCoins": 260,
+          "recoveryMs": 0,
+          "boost": 0.22
+        },
+        {
+          "cleared": 38,
+          "coins": 260,
+          "jackpot": false,
+          "baseCoins": 260,
+          "recoveryMs": 0,
+          "boost": 0.22
+        },
+        {
+          "cleared": 40,
+          "coins": 282,
+          "jackpot": false,
+          "baseCoins": 282,
+          "recoveryMs": 0,
+          "boost": 0.22
+        },
+        {
+          "cleared": 38,
+          "coins": 260,
+          "jackpot": false,
+          "baseCoins": 260,
+          "recoveryMs": 0,
+          "boost": 0.22
+        },
+        {
+          "cleared": 38,
+          "coins": 260,
+          "jackpot": false,
+          "baseCoins": 260,
+          "recoveryMs": 0,
+          "boost": 0.22
+        },
+        {
+          "cleared": 37,
+          "coins": 623,
+          "jackpot": true,
+          "baseCoins": 249,
+          "recoveryMs": 0,
+          "boost": 0.22
+        },
+        {
+          "cleared": 38,
+          "coins": 260,
+          "jackpot": false,
+          "baseCoins": 260,
+          "recoveryMs": 0,
+          "boost": 0.22
+        },
+        {
+          "cleared": 39,
+          "coins": 271,
+          "jackpot": false,
+          "baseCoins": 271,
+          "recoveryMs": 0,
+          "boost": 0.22
+        },
+        {
+          "cleared": 37,
+          "coins": 249,
+          "jackpot": false,
+          "baseCoins": 249,
+          "recoveryMs": 0,
+          "boost": 0.22
+        },
+        {
+          "cleared": 39,
+          "coins": 271,
+          "jackpot": false,
+          "baseCoins": 271,
+          "recoveryMs": 0,
+          "boost": 0.22
+        },
+        {
+          "cleared": 40,
+          "coins": 282,
+          "jackpot": false,
+          "baseCoins": 282,
+          "recoveryMs": 0,
+          "boost": 0.22
+        },
+        {
+          "cleared": 40,
+          "coins": 282,
+          "jackpot": false,
+          "baseCoins": 282,
+          "recoveryMs": 0,
+          "boost": 0.22
+        },
+        {
+          "cleared": 39,
+          "coins": 271,
+          "jackpot": false,
+          "baseCoins": 271,
+          "recoveryMs": 0,
+          "boost": 0.22
+        },
+        {
+          "cleared": 39,
+          "coins": 271,
+          "jackpot": false,
+          "baseCoins": 271,
+          "recoveryMs": 0,
+          "boost": 0.22
+        },
+        {
+          "cleared": 37,
+          "coins": 623,
+          "jackpot": true,
+          "baseCoins": 249,
+          "recoveryMs": 0,
+          "boost": 0.22
+        },
+        {
+          "cleared": 38,
+          "coins": 260,
+          "jackpot": false,
+          "baseCoins": 260,
+          "recoveryMs": 0,
+          "boost": 0.22
+        },
+        {
+          "cleared": 39,
+          "coins": 271,
+          "jackpot": false,
+          "baseCoins": 271,
+          "recoveryMs": 0,
+          "boost": 0.22
+        },
+        {
+          "cleared": 39,
+          "coins": 271,
+          "jackpot": false,
+          "baseCoins": 271,
+          "recoveryMs": 0,
+          "boost": 0.22
+        },
+        {
+          "cleared": 36,
+          "coins": 238,
+          "jackpot": false,
+          "baseCoins": 238,
+          "recoveryMs": 0,
+          "boost": 0.22
+        },
+        {
+          "cleared": 39,
+          "coins": 271,
+          "jackpot": false,
+          "baseCoins": 271,
+          "recoveryMs": 0,
+          "boost": 0.22
+        },
+        {
+          "cleared": 37,
+          "coins": 249,
+          "jackpot": false,
+          "baseCoins": 249,
+          "recoveryMs": 0,
+          "boost": 0.22
+        },
+        {
+          "cleared": 40,
+          "coins": 282,
+          "jackpot": false,
+          "baseCoins": 282,
+          "recoveryMs": 0,
+          "boost": 0.22
+        },
+        {
+          "cleared": 41,
+          "coins": 293,
+          "jackpot": false,
+          "baseCoins": 293,
+          "recoveryMs": 0,
+          "boost": 0.22
+        },
+        {
+          "cleared": 38,
+          "coins": 260,
+          "jackpot": false,
+          "baseCoins": 260,
+          "recoveryMs": 0,
+          "boost": 0.22
+        },
+        {
+          "cleared": 39,
+          "coins": 271,
+          "jackpot": false,
+          "baseCoins": 271,
+          "recoveryMs": 0,
+          "boost": 0.22
+        },
+        {
+          "cleared": 39,
+          "coins": 271,
+          "jackpot": false,
+          "baseCoins": 271,
+          "recoveryMs": 0,
+          "boost": 0.22
+        },
+        {
+          "cleared": 39,
+          "coins": 678,
+          "jackpot": true,
+          "baseCoins": 271,
+          "recoveryMs": 0,
+          "boost": 0.22
+        },
+        {
+          "cleared": 40,
+          "coins": 282,
+          "jackpot": false,
+          "baseCoins": 282,
+          "recoveryMs": 0,
+          "boost": 0.22
+        },
+        {
+          "cleared": 37,
+          "coins": 623,
+          "jackpot": true,
+          "baseCoins": 249,
+          "recoveryMs": 0,
+          "boost": 0.22
+        },
+        {
+          "cleared": 40,
+          "coins": 705,
+          "jackpot": true,
+          "baseCoins": 282,
+          "recoveryMs": 0,
+          "boost": 0.22
+        }
+      ],
+      "initialCoins": 5,
+      "initialClears": 6,
+      "recycleCount": 6,
+      "settleRecoveries": 1,
+      "level": 6,
+      "recycledMs": 1500,
+      "remainingMs": 0,
+      "reason": "timeout"
+    }
+  ],
+  "plays": [
+    {
+      "state": "result",
+      "coins": 11813,
+      "cleared": 1510,
+      "score": 14511011,
+      "timeRemaining": 0,
+      "skills": [
+        {
+          "folds": [
+            {
+              "cleared": 34,
+              "coins": 216,
+              "jackpot": false,
+              "baseCoins": 216,
+              "recoveryMs": 250,
+              "boost": 0
+            },
+            {
+              "cleared": 37,
+              "coins": 249,
+              "jackpot": false,
+              "baseCoins": 249,
+              "recoveryMs": 250,
+              "boost": 0.055
+            },
+            {
+              "cleared": 34,
+              "coins": 216,
+              "jackpot": false,
+              "baseCoins": 216,
+              "recoveryMs": 250,
+              "boost": 0.11
+            },
+            {
+              "cleared": 36,
+              "coins": 595,
+              "jackpot": true,
+              "baseCoins": 238,
+              "recoveryMs": 250,
+              "boost": 0.165
+            },
+            {
+              "cleared": 37,
+              "coins": 249,
+              "jackpot": false,
+              "baseCoins": 249,
+              "recoveryMs": 250,
+              "boost": 0.22
+            },
+            {
+              "cleared": 38,
+              "coins": 260,
+              "jackpot": false,
+              "baseCoins": 260,
+              "recoveryMs": 250,
+              "boost": 0.22
+            },
+            {
+              "cleared": 37,
+              "coins": 623,
+              "jackpot": true,
+              "baseCoins": 249,
+              "recoveryMs": 0,
+              "boost": 0.22
+            },
+            {
+              "cleared": 34,
+              "coins": 216,
+              "jackpot": false,
+              "baseCoins": 216,
+              "recoveryMs": 0,
+              "boost": 0.22
+            },
+            {
+              "cleared": 38,
+              "coins": 260,
+              "jackpot": false,
+              "baseCoins": 260,
+              "recoveryMs": 0,
+              "boost": 0.22
+            },
+            {
+              "cleared": 36,
+              "coins": 238,
+              "jackpot": false,
+              "baseCoins": 238,
+              "recoveryMs": 0,
+              "boost": 0.22
+            },
+            {
+              "cleared": 38,
+              "coins": 260,
+              "jackpot": false,
+              "baseCoins": 260,
+              "recoveryMs": 0,
+              "boost": 0.22
+            },
+            {
+              "cleared": 38,
+              "coins": 260,
+              "jackpot": false,
+              "baseCoins": 260,
+              "recoveryMs": 0,
+              "boost": 0.22
+            },
+            {
+              "cleared": 36,
+              "coins": 238,
+              "jackpot": false,
+              "baseCoins": 238,
+              "recoveryMs": 0,
+              "boost": 0.22
+            },
+            {
+              "cleared": 40,
+              "coins": 282,
+              "jackpot": false,
+              "baseCoins": 282,
+              "recoveryMs": 0,
+              "boost": 0.22
+            },
+            {
+              "cleared": 37,
+              "coins": 249,
+              "jackpot": false,
+              "baseCoins": 249,
+              "recoveryMs": 0,
+              "boost": 0.22
+            },
+            {
+              "cleared": 37,
+              "coins": 249,
+              "jackpot": false,
+              "baseCoins": 249,
+              "recoveryMs": 0,
+              "boost": 0.22
+            },
+            {
+              "cleared": 38,
+              "coins": 260,
+              "jackpot": false,
+              "baseCoins": 260,
+              "recoveryMs": 0,
+              "boost": 0.22
+            },
+            {
+              "cleared": 36,
+              "coins": 238,
+              "jackpot": false,
+              "baseCoins": 238,
+              "recoveryMs": 0,
+              "boost": 0.22
+            },
+            {
+              "cleared": 38,
+              "coins": 260,
+              "jackpot": false,
+              "baseCoins": 260,
+              "recoveryMs": 0,
+              "boost": 0.22
+            },
+            {
+              "cleared": 38,
+              "coins": 260,
+              "jackpot": false,
+              "baseCoins": 260,
+              "recoveryMs": 0,
+              "boost": 0.22
+            },
+            {
+              "cleared": 40,
+              "coins": 705,
+              "jackpot": true,
+              "baseCoins": 282,
+              "recoveryMs": 0,
+              "boost": 0.22
+            },
+            {
+              "cleared": 38,
+              "coins": 650,
+              "jackpot": true,
+              "baseCoins": 260,
+              "recoveryMs": 0,
+              "boost": 0.22
+            },
+            {
+              "cleared": 35,
+              "coins": 227,
+              "jackpot": false,
+              "baseCoins": 227,
+              "recoveryMs": 0,
+              "boost": 0.22
+            },
+            {
+              "cleared": 38,
+              "coins": 260,
+              "jackpot": false,
+              "baseCoins": 260,
+              "recoveryMs": 0,
+              "boost": 0.22
+            },
+            {
+              "cleared": 36,
+              "coins": 595,
+              "jackpot": true,
+              "baseCoins": 238,
+              "recoveryMs": 0,
+              "boost": 0.22
+            },
+            {
+              "cleared": 36,
+              "coins": 238,
+              "jackpot": false,
+              "baseCoins": 238,
+              "recoveryMs": 0,
+              "boost": 0.22
+            },
+            {
+              "cleared": 36,
+              "coins": 238,
+              "jackpot": false,
+              "baseCoins": 238,
+              "recoveryMs": 0,
+              "boost": 0.22
+            },
+            {
+              "cleared": 35,
+              "coins": 227,
+              "jackpot": false,
+              "baseCoins": 227,
+              "recoveryMs": 0,
+              "boost": 0.22
+            },
+            {
+              "cleared": 37,
+              "coins": 249,
+              "jackpot": false,
+              "baseCoins": 249,
+              "recoveryMs": 0,
+              "boost": 0.22
+            }
+          ],
+          "initialCoins": 10,
+          "initialClears": 8,
+          "recycleCount": 6,
+          "settleRecoveries": 1,
+          "level": 6,
+          "recycledMs": 1500,
+          "remainingMs": 0,
+          "reason": "timeout"
+        },
+        {
+          "folds": [
+            {
+              "cleared": 32,
+              "coins": 194,
+              "jackpot": false,
+              "baseCoins": 194,
+              "recoveryMs": 250,
+              "boost": 0
+            },
+            {
+              "cleared": 33,
+              "coins": 205,
+              "jackpot": false,
+              "baseCoins": 205,
+              "recoveryMs": 250,
+              "boost": 0.055
+            },
+            {
+              "cleared": 35,
+              "coins": 227,
+              "jackpot": false,
+              "baseCoins": 227,
+              "recoveryMs": 250,
+              "boost": 0.11
+            },
+            {
+              "cleared": 37,
+              "coins": 623,
+              "jackpot": true,
+              "baseCoins": 249,
+              "recoveryMs": 250,
+              "boost": 0.165
+            },
+            {
+              "cleared": 39,
+              "coins": 271,
+              "jackpot": false,
+              "baseCoins": 271,
+              "recoveryMs": 250,
+              "boost": 0.22
+            },
+            {
+              "cleared": 35,
+              "coins": 227,
+              "jackpot": false,
+              "baseCoins": 227,
+              "recoveryMs": 250,
+              "boost": 0.22
+            },
+            {
+              "cleared": 34,
+              "coins": 216,
+              "jackpot": false,
+              "baseCoins": 216,
+              "recoveryMs": 0,
+              "boost": 0.22
+            },
+            {
+              "cleared": 35,
+              "coins": 227,
+              "jackpot": false,
+              "baseCoins": 227,
+              "recoveryMs": 0,
+              "boost": 0.22
+            },
+            {
+              "cleared": 38,
+              "coins": 260,
+              "jackpot": false,
+              "baseCoins": 260,
+              "recoveryMs": 0,
+              "boost": 0.22
+            },
+            {
+              "cleared": 37,
+              "coins": 249,
+              "jackpot": false,
+              "baseCoins": 249,
+              "recoveryMs": 0,
+              "boost": 0.22
+            }
+          ],
+          "initialCoins": 21,
+          "initialClears": 11,
+          "recycleCount": 6,
+          "settleRecoveries": 0,
+          "level": 6,
+          "recycledMs": 1500,
+          "remainingMs": 4750.1999999999825,
+          "reason": "timeout"
+        }
+      ],
+      "activations": 2,
+      "tsum": "paperFold",
+      "seed": 2026,
+      "frameMs": {
+        "count": 6139,
+        "mean": 15.263381658250527,
+        "p95": 33.099999999998545,
+        "max": 166.40000000000873
+      },
+      "renderMs": {
+        "count": 6190,
+        "mean": 1.7638772214195648,
+        "p95": 3.6000000089406967,
+        "max": 25.200000002980232
+      }
+    },
+    {
+      "state": "result",
+      "coins": 13718,
+      "cleared": 1660,
+      "score": 16931701,
+      "timeRemaining": 0,
+      "skills": [
+        {
+          "folds": [
+            {
+              "cleared": 33,
+              "coins": 205,
+              "jackpot": false,
+              "baseCoins": 205,
+              "recoveryMs": 250,
+              "boost": 0
+            },
+            {
+              "cleared": 33,
+              "coins": 205,
+              "jackpot": false,
+              "baseCoins": 205,
+              "recoveryMs": 250,
+              "boost": 0.055
+            },
+            {
+              "cleared": 38,
+              "coins": 260,
+              "jackpot": false,
+              "baseCoins": 260,
+              "recoveryMs": 250,
+              "boost": 0.11
+            },
+            {
+              "cleared": 37,
+              "coins": 249,
+              "jackpot": false,
+              "baseCoins": 249,
+              "recoveryMs": 250,
+              "boost": 0.165
+            },
+            {
+              "cleared": 39,
+              "coins": 271,
+              "jackpot": false,
+              "baseCoins": 271,
+              "recoveryMs": 250,
+              "boost": 0.22
+            },
+            {
+              "cleared": 35,
+              "coins": 227,
+              "jackpot": false,
+              "baseCoins": 227,
+              "recoveryMs": 250,
+              "boost": 0.22
+            },
+            {
+              "cleared": 35,
+              "coins": 227,
+              "jackpot": false,
+              "baseCoins": 227,
+              "recoveryMs": 0,
+              "boost": 0.22
+            },
+            {
+              "cleared": 35,
+              "coins": 227,
+              "jackpot": false,
+              "baseCoins": 227,
+              "recoveryMs": 0,
+              "boost": 0.22
+            },
+            {
+              "cleared": 37,
+              "coins": 249,
+              "jackpot": false,
+              "baseCoins": 249,
+              "recoveryMs": 0,
+              "boost": 0.22
+            },
+            {
+              "cleared": 38,
+              "coins": 260,
+              "jackpot": false,
+              "baseCoins": 260,
+              "recoveryMs": 0,
+              "boost": 0.22
+            },
+            {
+              "cleared": 38,
+              "coins": 260,
+              "jackpot": false,
+              "baseCoins": 260,
+              "recoveryMs": 0,
+              "boost": 0.22
+            },
+            {
+              "cleared": 36,
+              "coins": 238,
+              "jackpot": false,
+              "baseCoins": 238,
+              "recoveryMs": 0,
+              "boost": 0.22
+            },
+            {
+              "cleared": 38,
+              "coins": 650,
+              "jackpot": true,
+              "baseCoins": 260,
+              "recoveryMs": 0,
+              "boost": 0.22
+            },
+            {
+              "cleared": 37,
+              "coins": 249,
+              "jackpot": false,
+              "baseCoins": 249,
+              "recoveryMs": 0,
+              "boost": 0.22
+            },
+            {
+              "cleared": 34,
+              "coins": 216,
+              "jackpot": false,
+              "baseCoins": 216,
+              "recoveryMs": 0,
+              "boost": 0.22
+            },
+            {
+              "cleared": 37,
+              "coins": 249,
+              "jackpot": false,
+              "baseCoins": 249,
+              "recoveryMs": 0,
+              "boost": 0.22
+            },
+            {
+              "cleared": 34,
+              "coins": 216,
+              "jackpot": false,
+              "baseCoins": 216,
+              "recoveryMs": 0,
+              "boost": 0.22
+            },
+            {
+              "cleared": 37,
+              "coins": 249,
+              "jackpot": false,
+              "baseCoins": 249,
+              "recoveryMs": 0,
+              "boost": 0.22
+            },
+            {
+              "cleared": 36,
+              "coins": 238,
+              "jackpot": false,
+              "baseCoins": 238,
+              "recoveryMs": 0,
+              "boost": 0.22
+            },
+            {
+              "cleared": 36,
+              "coins": 595,
+              "jackpot": true,
+              "baseCoins": 238,
+              "recoveryMs": 0,
+              "boost": 0.22
+            },
+            {
+              "cleared": 37,
+              "coins": 249,
+              "jackpot": false,
+              "baseCoins": 249,
+              "recoveryMs": 0,
+              "boost": 0.22
+            },
+            {
+              "cleared": 38,
+              "coins": 260,
+              "jackpot": false,
+              "baseCoins": 260,
+              "recoveryMs": 0,
+              "boost": 0.22
+            },
+            {
+              "cleared": 38,
+              "coins": 260,
+              "jackpot": false,
+              "baseCoins": 260,
+              "recoveryMs": 0,
+              "boost": 0.22
+            },
+            {
+              "cleared": 35,
+              "coins": 227,
+              "jackpot": false,
+              "baseCoins": 227,
+              "recoveryMs": 0,
+              "boost": 0.22
+            },
+            {
+              "cleared": 33,
+              "coins": 205,
+              "jackpot": false,
+              "baseCoins": 205,
+              "recoveryMs": 0,
+              "boost": 0.22
+            },
+            {
+              "cleared": 37,
+              "coins": 623,
+              "jackpot": true,
+              "baseCoins": 249,
+              "recoveryMs": 0,
+              "boost": 0.22
+            },
+            {
+              "cleared": 37,
+              "coins": 249,
+              "jackpot": false,
+              "baseCoins": 249,
+              "recoveryMs": 0,
+              "boost": 0.22
+            }
+          ],
+          "initialCoins": 10,
+          "initialClears": 8,
+          "recycleCount": 6,
+          "settleRecoveries": 0,
+          "level": 6,
+          "recycledMs": 1500,
+          "remainingMs": 0,
+          "reason": "timeout"
+        },
+        {
+          "folds": [
+            {
+              "cleared": 36,
+              "coins": 595,
+              "jackpot": true,
+              "baseCoins": 238,
+              "recoveryMs": 250,
+              "boost": 0
+            },
+            {
+              "cleared": 37,
+              "coins": 249,
+              "jackpot": false,
+              "baseCoins": 249,
+              "recoveryMs": 250,
+              "boost": 0.055
+            },
+            {
+              "cleared": 37,
+              "coins": 623,
+              "jackpot": true,
+              "baseCoins": 249,
+              "recoveryMs": 250,
+              "boost": 0.11
+            },
+            {
+              "cleared": 36,
+              "coins": 238,
+              "jackpot": false,
+              "baseCoins": 238,
+              "recoveryMs": 250,
+              "boost": 0.165
+            },
+            {
+              "cleared": 37,
+              "coins": 249,
+              "jackpot": false,
+              "baseCoins": 249,
+              "recoveryMs": 250,
+              "boost": 0.22
+            },
+            {
+              "cleared": 38,
+              "coins": 260,
+              "jackpot": false,
+              "baseCoins": 260,
+              "recoveryMs": 250,
+              "boost": 0.22
+            },
+            {
+              "cleared": 39,
+              "coins": 271,
+              "jackpot": false,
+              "baseCoins": 271,
+              "recoveryMs": 0,
+              "boost": 0.22
+            },
+            {
+              "cleared": 36,
+              "coins": 595,
+              "jackpot": true,
+              "baseCoins": 238,
+              "recoveryMs": 0,
+              "boost": 0.22
+            },
+            {
+              "cleared": 35,
+              "coins": 227,
+              "jackpot": false,
+              "baseCoins": 227,
+              "recoveryMs": 0,
+              "boost": 0.22
+            },
+            {
+              "cleared": 35,
+              "coins": 227,
+              "jackpot": false,
+              "baseCoins": 227,
+              "recoveryMs": 0,
+              "boost": 0.22
+            },
+            {
+              "cleared": 36,
+              "coins": 238,
+              "jackpot": false,
+              "baseCoins": 238,
+              "recoveryMs": 0,
+              "boost": 0.22
+            },
+            {
+              "cleared": 36,
+              "coins": 238,
+              "jackpot": false,
+              "baseCoins": 238,
+              "recoveryMs": 0,
+              "boost": 0.22
+            },
+            {
+              "cleared": 36,
+              "coins": 238,
+              "jackpot": false,
+              "baseCoins": 238,
+              "recoveryMs": 0,
+              "boost": 0.22
+            },
+            {
+              "cleared": 34,
+              "coins": 216,
+              "jackpot": false,
+              "baseCoins": 216,
+              "recoveryMs": 0,
+              "boost": 0.22
+            },
+            {
+              "cleared": 36,
+              "coins": 595,
+              "jackpot": true,
+              "baseCoins": 238,
+              "recoveryMs": 0,
+              "boost": 0.22
+            },
+            {
+              "cleared": 32,
+              "coins": 485,
+              "jackpot": true,
+              "baseCoins": 194,
+              "recoveryMs": 0,
+              "boost": 0.22
+            },
+            {
+              "cleared": 33,
+              "coins": 513,
+              "jackpot": true,
+              "baseCoins": 205,
+              "recoveryMs": 0,
+              "boost": 0.22
+            }
+          ],
+          "initialCoins": 16,
+          "initialClears": 10,
+          "recycleCount": 6,
+          "settleRecoveries": 0,
+          "level": 6,
+          "recycledMs": 1500,
+          "remainingMs": 3204.399999999987,
+          "reason": "timeout"
+        }
+      ],
+      "activations": 2,
+      "tsum": "paperFold",
+      "seed": 2027,
+      "frameMs": {
+        "count": 4814,
+        "mean": 19.60037390943057,
+        "p95": 37.5,
+        "max": 158.39999999999782
+      },
+      "renderMs": {
+        "count": 4862,
+        "mean": 2.4429247222966444,
+        "p95": 5.299999997019768,
+        "max": 49.599999994039536
+      }
+    }
+  ],
+  "method": "Chromium, seeded five-type boards, no items; real mouse/touch. QA gold forced only in screenshot. Natural skill starts with debug charge. Full plays never refill gauge or edit board; greedy bomb-first normal chains, vertical folds, 25 ms per sample. Gaston uses same normal chain bot without specialist optimisation. Not a human benchmark.",
+  "comparison": {
+    "tsum": "gaston",
+    "seed": 2026,
+    "completed": false,
+    "wallLimitMs": 150000,
+    "reason": "Bot comparison remained playing at the wall-time limit. No final full-play coin comparison is claimed."
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "date": "2026-10-18",
+  "baseCommit": "7784976",
+  "unit": {
+    "passed": 9,
+    "failed": 0
+  },
+  "regression": {
+    "passed": 527,
+    "failed": 0
+  },
+  "catalog": {
+    "definitions": 5,
+    "passed": true
+  },
+  "browserSmoke": {
+    "passed": true,
+    "errors": 0
+  },
+  "naturalPaperPlays": 2,
+  "gastonComparison": {
+    "completed": false,
+    "reason": "150 second wall-time limit"
+  },
+  "diffCheck": true
+}

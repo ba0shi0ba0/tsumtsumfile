@@ -1,3 +1,4 @@
+import { drawPaperFold, hidePaperBody } from './tsums/paperFold/visuals.js';
 import {
   WIDTH,
   HEIGHT,
@@ -442,6 +443,7 @@ export class UIRenderer {
 
     const bodies = this.game.renderBodies.length ? this.game.renderBodies : this.game.getRenderableBodies();
     for (const body of bodies) {
+      if (hidePaperBody(this.game, body)) continue;
       if (body.isBomb) {
         body.draw(ctx);
       } else {
@@ -452,6 +454,7 @@ export class UIRenderer {
       this.drawSkillChargeFlights(ctx);
     }
 
+    drawPaperFold(ctx, this.game);
     this.drawLiliaSkillOverlay(ctx);
     drawFinalBattleHookOverlay(ctx, this.game);
     this.drawChain(ctx);
