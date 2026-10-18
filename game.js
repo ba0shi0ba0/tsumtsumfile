@@ -1,5 +1,5 @@
 import { registerDefinitions } from './tdk/core.js';
-import { getPaperFold, paperLocked, paperPhysicsPaused } from './tsums/paperFold/skill.js';
+import { getPaperFold, paperLocked, paperPhysicsPaused, cancelPaperTrace } from './tsums/paperFold/skill.js';
 import { getAutoChainSession, updateAutoChainClock } from './tsums/autoChain/skill.js';
 import { drawAutoChain } from './tsums/autoChain/visuals.js';
 import { getEvolution, evolutionLocked, evolutionOverdrive, updateEvolutionRaw, drawEvolution } from './tsums/evolutionTsum/skill.js';
@@ -5731,6 +5731,15 @@ class Game {
     const measure = this.chainTelemetry ? performance.now() : 0;
     const rect = this.canvas.getBoundingClientRect();
     const pos = this.getPointerPosition(event, rect);
+    if (getPaperFold(this)) {
+      if (this.state === 'playing' && !this.paused && !this.isGameplayInputLocked({ ignoreActionLock: true })) {
+        for (const point of this.getManualDragPoints(event, rect)) this.skillRuntime.dispatchDrag(point);
+        this.manualDragPoint = pos;
+        this.dragPointer = pos;
+        this.noteAction();
+      }
+      return;
+    }
     const moveDistance = this.manualDragPoint ? distance(this.manualDragPoint.x, this.manualDragPoint.y, pos.x, pos.y) : 0;
     this.inputRouter.trackBubbleGesture(pos, event.pointerId);
     const isManualChain = (
@@ -5811,7 +5820,7 @@ class Game {
     }
     if (getPaperFold(this) && event.type === "pointercancel") {
       const d = getPaperFold(this).data;
-      if (d.phase === 'drawing') { d.stroke = []; d.phase = 'ready'; }
+      if (d.phase === 'drawing') { cancelPaperTrace(d); d.phase = 'ready'; }
       return;
     }
     if (this.paused && getPaperFold(this)) return;
@@ -11652,7 +11661,7 @@ class Game {
 
   cancelInputForPause() {
     const paper = getPaperFold(this)?.data;
-    if (paper?.phase === 'drawing') { paper.stroke = []; paper.phase = 'ready'; }
+    if (paper?.phase === 'drawing') { cancelPaperTrace(paper); paper.phase = 'ready'; }
     this.heldBombInput = null;
     this.manualDragPointerId = null;
     this.manualDragPoint = null;

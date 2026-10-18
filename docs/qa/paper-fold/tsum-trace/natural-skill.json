@@ -1,0 +1,324 @@
+{
+  "checks": [
+    "activation removes one sub type and 500 weighted spawns exclude it",
+    "background strokes cannot create a crease",
+    "real mouse Tsum trace; at impact input unlocks while opening and replacement bodies still fall",
+    "real curved touch input and forced golden reverse rendering",
+    "touch cancellation never commits a fold",
+    "SL1–6 real input, award, natural expiry and normal-state restoration",
+    "natural SL6 five-type complete skill with real timed mouse folds"
+  ],
+  "errors": [],
+  "naturalSkills": [
+    {
+      "folds": [
+        {
+          "cleared": 23,
+          "coins": 107,
+          "jackpot": false,
+          "baseCoins": 107,
+          "recoveryMs": 0,
+          "boost": 0
+        },
+        {
+          "cleared": 10,
+          "coins": 10,
+          "jackpot": false,
+          "baseCoins": 10,
+          "recoveryMs": 0,
+          "boost": 0.055
+        },
+        {
+          "cleared": 5,
+          "coins": 2,
+          "jackpot": false,
+          "baseCoins": 2,
+          "recoveryMs": 0,
+          "boost": 0.11
+        },
+        {
+          "cleared": 2,
+          "coins": 0,
+          "jackpot": false,
+          "baseCoins": 0,
+          "recoveryMs": 0,
+          "boost": 0.165
+        },
+        {
+          "cleared": 4,
+          "coins": 1,
+          "jackpot": false,
+          "baseCoins": 1,
+          "recoveryMs": 0,
+          "boost": 0.22
+        },
+        {
+          "cleared": 3,
+          "coins": 0,
+          "jackpot": false,
+          "baseCoins": 0,
+          "recoveryMs": 0,
+          "boost": 0.22
+        },
+        {
+          "cleared": 3,
+          "coins": 0,
+          "jackpot": false,
+          "baseCoins": 0,
+          "recoveryMs": 0,
+          "boost": 0.22
+        },
+        {
+          "cleared": 4,
+          "coins": 1,
+          "jackpot": false,
+          "baseCoins": 1,
+          "recoveryMs": 0,
+          "boost": 0.22
+        },
+        {
+          "cleared": 2,
+          "coins": 0,
+          "jackpot": false,
+          "baseCoins": 0,
+          "recoveryMs": 0,
+          "boost": 0.22
+        },
+        {
+          "cleared": 2,
+          "coins": 0,
+          "jackpot": false,
+          "baseCoins": 0,
+          "recoveryMs": 0,
+          "boost": 0.22
+        },
+        {
+          "cleared": 4,
+          "coins": 1,
+          "jackpot": false,
+          "baseCoins": 1,
+          "recoveryMs": 0,
+          "boost": 0.22
+        },
+        {
+          "cleared": 2,
+          "coins": 0,
+          "jackpot": false,
+          "baseCoins": 0,
+          "recoveryMs": 0,
+          "boost": 0.22
+        },
+        {
+          "cleared": 2,
+          "coins": 0,
+          "jackpot": false,
+          "baseCoins": 0,
+          "recoveryMs": 0,
+          "boost": 0.22
+        },
+        {
+          "cleared": 2,
+          "coins": 0,
+          "jackpot": false,
+          "baseCoins": 0,
+          "recoveryMs": 0,
+          "boost": 0.22
+        },
+        {
+          "cleared": 3,
+          "coins": 0,
+          "jackpot": false,
+          "baseCoins": 0,
+          "recoveryMs": 0,
+          "boost": 0.22
+        },
+        {
+          "cleared": 2,
+          "coins": 0,
+          "jackpot": true,
+          "baseCoins": 0,
+          "recoveryMs": 0,
+          "boost": 0.22
+        },
+        {
+          "cleared": 3,
+          "coins": 0,
+          "jackpot": false,
+          "baseCoins": 0,
+          "recoveryMs": 0,
+          "boost": 0.22
+        },
+        {
+          "cleared": 2,
+          "coins": 0,
+          "jackpot": false,
+          "baseCoins": 0,
+          "recoveryMs": 0,
+          "boost": 0.22
+        },
+        {
+          "cleared": 3,
+          "coins": 0,
+          "jackpot": false,
+          "baseCoins": 0,
+          "recoveryMs": 0,
+          "boost": 0.22
+        },
+        {
+          "cleared": 6,
+          "coins": 3,
+          "jackpot": false,
+          "baseCoins": 3,
+          "recoveryMs": 0,
+          "boost": 0.22
+        },
+        {
+          "cleared": 2,
+          "coins": 0,
+          "jackpot": false,
+          "baseCoins": 0,
+          "recoveryMs": 0,
+          "boost": 0.22
+        },
+        {
+          "cleared": 2,
+          "coins": 0,
+          "jackpot": false,
+          "baseCoins": 0,
+          "recoveryMs": 0,
+          "boost": 0.22
+        },
+        {
+          "cleared": 2,
+          "coins": 0,
+          "jackpot": false,
+          "baseCoins": 0,
+          "recoveryMs": 0,
+          "boost": 0.22
+        },
+        {
+          "cleared": 2,
+          "coins": 0,
+          "jackpot": false,
+          "baseCoins": 0,
+          "recoveryMs": 0,
+          "boost": 0.22
+        },
+        {
+          "cleared": 3,
+          "coins": 0,
+          "jackpot": false,
+          "baseCoins": 0,
+          "recoveryMs": 0,
+          "boost": 0.22
+        },
+        {
+          "cleared": 3,
+          "coins": 0,
+          "jackpot": false,
+          "baseCoins": 0,
+          "recoveryMs": 0,
+          "boost": 0.22
+        },
+        {
+          "cleared": 5,
+          "coins": 2,
+          "jackpot": false,
+          "baseCoins": 2,
+          "recoveryMs": 0,
+          "boost": 0.22
+        },
+        {
+          "cleared": 3,
+          "coins": 0,
+          "jackpot": false,
+          "baseCoins": 0,
+          "recoveryMs": 0,
+          "boost": 0.22
+        },
+        {
+          "cleared": 3,
+          "coins": 0,
+          "jackpot": false,
+          "baseCoins": 0,
+          "recoveryMs": 0,
+          "boost": 0.22
+        },
+        {
+          "cleared": 3,
+          "coins": 0,
+          "jackpot": false,
+          "baseCoins": 0,
+          "recoveryMs": 0,
+          "boost": 0.22
+        },
+        {
+          "cleared": 3,
+          "coins": 0,
+          "jackpot": false,
+          "baseCoins": 0,
+          "recoveryMs": 0,
+          "boost": 0.22
+        },
+        {
+          "cleared": 2,
+          "coins": 0,
+          "jackpot": false,
+          "baseCoins": 0,
+          "recoveryMs": 0,
+          "boost": 0.22
+        },
+        {
+          "cleared": 2,
+          "coins": 0,
+          "jackpot": false,
+          "baseCoins": 0,
+          "recoveryMs": 0,
+          "boost": 0.22
+        },
+        {
+          "cleared": 3,
+          "coins": 0,
+          "jackpot": false,
+          "baseCoins": 0,
+          "recoveryMs": 0,
+          "boost": 0.22
+        },
+        {
+          "cleared": 2,
+          "coins": 0,
+          "jackpot": false,
+          "baseCoins": 0,
+          "recoveryMs": 0,
+          "boost": 0.22
+        },
+        {
+          "cleared": 2,
+          "coins": 0,
+          "jackpot": false,
+          "baseCoins": 0,
+          "recoveryMs": 0,
+          "boost": 0.22
+        },
+        {
+          "cleared": 2,
+          "coins": 0,
+          "jackpot": false,
+          "baseCoins": 0,
+          "recoveryMs": 0,
+          "boost": 0.22
+        }
+      ],
+      "initialCoins": 5,
+      "initialClears": 6,
+      "recycleCount": 0,
+      "settleRecoveries": 0,
+      "level": 6,
+      "recycledMs": 0,
+      "remainingMs": 0,
+      "reason": "timeout"
+    }
+  ],
+  "plays": [],
+  "method": "Chromium; real mouse/touch. Functional QA arranges real Tsum bodies in a fixture; gold forced only in screenshot. Natural skill starts with debug charge, then traces actual adjacent Tsum centers with no board editing or refill waits. Full-play mode uses greedy normal chains and descending adjacent Tsum traces, no gauge refill/board edits. Not a human benchmark."
+}

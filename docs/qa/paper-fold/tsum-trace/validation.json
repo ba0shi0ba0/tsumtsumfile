@@ -1,0 +1,30 @@
+{
+  "date": "2026-10-18",
+  "baseCommit": "261636383c759e7438eb97127df502503e945f82",
+  "unit": {
+    "passed": 14,
+    "failed": 0
+  },
+  "regression": {
+    "passed": 532,
+    "failed": 0
+  },
+  "catalog": {
+    "passed": true,
+    "definitions": 5
+  },
+  "browser": {
+    "passed": true,
+    "errors": 0,
+    "levels": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
+    "immediateInputDuringRefill": true
+  },
+  "fullPlayCoinBenchmarkRepeated": false
+}

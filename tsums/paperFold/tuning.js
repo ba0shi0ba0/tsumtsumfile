@@ -2,7 +2,8 @@ export const TUNING = Object.freeze({
   foldMs: 500, impactMs: 320, overlap: 0.15,
   comboStep: 0.055, comboCap: 0.22,
   recycleThreshold: 25, recycleMs: 250, recycleCapMs: 1500,
-  settleMinMs: 300,
+  traceLinkRadiusScale: 3.2,
+  lockedBoardAlpha: 0.48,
   // One activation clear follows normal bomb rules. Repeated folds must not
   // replace the entire board with bombs while crease input owns the field.
   foldCreatesBomb: false

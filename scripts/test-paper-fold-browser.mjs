@@ -3,7 +3,7 @@ import {mkdir,writeFile,readFile} from 'node:fs/promises';
 import {pathToFileURL} from 'node:url';
 const {chromium}=await import(process.env.TDK_PLAYWRIGHT_PATH?pathToFileURL(process.env.TDK_PLAYWRIGHT_PATH).href:'playwright');
 const browser=await chromium.launch({headless:true,...(process.env.TDK_BROWSER_PATH?{executablePath:process.env.TDK_BROWSER_PATH}:{})});
-const out=process.env.PAPER_OUTPUT_DIR||'docs/qa/paper-fold';await mkdir(out,{recursive:true});
+const out=process.env.PAPER_OUTPUT_DIR||'docs/qa/paper-fold/tsum-trace';await mkdir(out,{recursive:true});
 const page=await browser.newPage({viewport:{width:1100,height:900},hasTouch:true}),errors=[],checks=[];
 page.on('pageerror',e=>errors.push(e.message));
 const base=process.env.TDK_BASE_URL||'http://127.0.0.1:8765';
@@ -33,8 +33,32 @@ async function trace(points,{touch=false,delay=12,cancel=false}={}){
   }
   if(touch){await cdp.send('Input.dispatchTouchEvent',{type:cancel?'touchCancel':'touchEnd',touchPoints:[]});await cdp.detach();}else await page.mouse.up();
 }
-const straight=[{x:207,y:165},{x:207,y:240},{x:207,y:330},{x:207,y:420},{x:207,y:555}];
-const curved=[{x:145,y:175},{x:180,y:240},{x:230,y:310},{x:240,y:370},{x:200,y:450},{x:165,y:550}];
+async function fixture(curved=false){
+  return page.evaluate(curved=>{
+    const nodes=game.tsums.slice(0,30);
+    nodes.forEach((n,i)=>{n.x=80+(i%6)*50;n.y=290+Math.floor(i/6)*48;n.vx=n.vy=0;n.spawnedAboveField=false;});
+    game.tsums=nodes;game.bombs=[];game.refreshRenderBodies();
+    const route=curved?[3,10,15,20,27]:[3,9,15,21,27];
+    return route.map(i=>({x:nodes[i].x,y:nodes[i].y}));
+  },curved);
+}
+async function naturalRoute(){
+  return page.evaluate(()=>{
+    const nodes=game.tsums.filter(n=>!n.dead&&!n.removing&&!n.clearOccupying&&game.isTsumInPlayArea(n));
+    let best=[];
+    for(const start of nodes){
+      const route=[start];
+      while(route.length<6){
+        const last=route.at(-1);
+        const next=nodes.filter(n=>n.y>last.y+25&&!route.includes(n)&&Math.hypot(n.x-last.x,n.y-last.y)<=Math.max(game.getBodyRadius(n),game.getBodyRadius(last))*3.2)
+          .sort((a,b)=>Math.abs(a.x-207)+Math.abs(a.y-last.y-60)-Math.abs(b.x-207)-Math.abs(b.y-last.y-60))[0];
+        if(!next)break;route.push(next);
+      }
+      if(route.length>best.length)best=route;
+    }
+    return best.length>=2?best.map(n=>({x:n.x,y:n.y})):[];
+  });
+}
 const result={checks,errors,naturalSkills:[],plays:[]};
 if(process.env.PAPER_RESUME==='1'){
   const previous=JSON.parse(await readFile(`${out}/browser.json`,'utf8'));
@@ -46,20 +70,27 @@ try{
   await open();await activate();
   const exclusion=await page.evaluate(()=>{const s=game.getActiveSkillSession('paperFold');return{blocked:s.data.blockedTypeId,my:game.myTsum.id,spawn:Array.from({length:500},()=>game.randomTsumType().id)};});
   assert.notEqual(exclusion.blocked,exclusion.my);assert.ok(exclusion.spawn.every(id=>id!==exclusion.blocked));checks.push('activation removes one sub type and 500 weighted spawns exclude it');
-  await trace(straight);
+  await trace([{x:6,y:141},{x:6,y:220}]);
+  assert.equal(await page.evaluate(()=>game.getActiveSkillSession('paperFold').data.phase),'ready');
+  checks.push('background strokes cannot create a crease');
+  await trace(await fixture());
   assert.equal(await page.evaluate(()=>game.getActiveSkillSession('paperFold').data.phase),'folding');
   await page.evaluate(()=>{game.paused=true;game.render();});await screenshot('mouse-fold');
   const time=await page.evaluate(()=>game.getActiveSkillSession('paperFold').data.timeMs);await page.waitForTimeout(100);
   assert.equal(await page.evaluate(()=>game.getActiveSkillSession('paperFold').data.timeMs),time);
-  await page.evaluate(()=>{game.paused=false;});await ready();checks.push('real mouse fold, manual pause, physics/input isolation and refill resume');
-  await trace(curved,{touch:true});await page.evaluate(()=>{game.paused=true;const f=game.getActiveSkillSession('paperFold').data.fold;f.elapsedMs=235;f.jackpot=true;game.render();});
+  await page.evaluate(()=>{game.paused=false;});await ready();
+  const immediate=await page.evaluate(()=>{const d=game.getActiveSkillSession('paperFold').data;return{opening:!!d.openingFold,falling:game.tsums.some(n=>!game.isTsumInPlayArea(n)),locked:game.isGameplayInputLocked()};});
+  assert.deepEqual(immediate,{opening:true,falling:true,locked:false});
+  await page.evaluate(()=>{game.paused=true;});await screenshot('ready-after-clear');await page.evaluate(()=>{game.paused=false;});
+  checks.push('real mouse Tsum trace; at impact input unlocks while opening and replacement bodies still fall');
+  await trace(await fixture(true),{touch:true});await page.evaluate(()=>{game.paused=true;const f=game.getActiveSkillSession('paperFold').data.fold;f.elapsedMs=235;f.jackpot=true;game.render();});
   await screenshot('gold-curved-fold');
   await page.evaluate(()=>{game.paused=false;});await ready();checks.push('real curved touch input and forced golden reverse rendering');
   const combo=await page.evaluate(()=>game.getActiveSkillSession('paperFold').data.combo);
-  await trace(curved,{touch:true,cancel:true});assert.equal(await page.evaluate(()=>game.getActiveSkillSession('paperFold').data.phase),'ready');assert.equal(await page.evaluate(()=>game.getActiveSkillSession('paperFold').data.combo),combo);checks.push('touch cancellation never commits a fold');
+  await trace(await fixture(true),{touch:true,cancel:true});assert.equal(await page.evaluate(()=>game.getActiveSkillSession('paperFold').data.phase),'ready');assert.equal(await page.evaluate(()=>game.getActiveSkillSession('paperFold').data.combo),combo);checks.push('touch cancellation never commits a fold');
   await page.evaluate(()=>{game.skillRuntime.reset();});assert.equal(await page.evaluate(()=>game.paperFoldBlockedTypeId),undefined);
   for(let sl=1;sl<=6;sl++){
-    await open(sl,100+sl);await activate();await trace(sl%2?straight:curved,{touch:sl%2===0});await ready();
+    await open(sl,100+sl);await activate();await trace(await fixture(sl%2===0),{touch:sl%2===0});await ready();
     assert.ok(await page.evaluate(()=>game.getActiveSkillSession('paperFold').data.combo===1));
     await page.evaluate(()=>{const s=game.getActiveSkillSession('paperFold');s.data.timeMs=1;});await page.waitForFunction(()=>!game.getActiveSkillSession('paperFold'));
     assert.ok(await page.evaluate(()=>!game.isGameplayInputLocked()&&!game.paperFoldBlockedTypeId));
@@ -73,7 +104,8 @@ try{
     assert.ok(Date.now()<skillDeadline,'natural skill must finish in bounded wall time');
     if(Date.now()-skillReportAt>10000){console.log(await page.evaluate(()=>{const d=game.getActiveSkillSession('paperFold')?.data;return{phase:d?.phase,ms:d?.timeMs,folds:d?.combo,gameTime:game.timeRemaining};}));skillReportAt=Date.now();}
     const phase=await page.evaluate(()=>game.getActiveSkillSession('paperFold')?.data.phase);
-    if(phase==='ready')await trace(straight,{delay:20});else await page.waitForTimeout(30);
+    const route=phase==='ready'?await naturalRoute():[];
+    if(route.length>=2)await trace(route,{delay:20});else await page.waitForTimeout(30);
   }
   result.naturalSkills.push(await page.evaluate(()=>game.paperFoldLastMetrics));checks.push('natural SL6 five-type complete skill with real timed mouse folds');console.log('Natural SL6 skill passed');
   }
@@ -93,7 +125,7 @@ try{
       while(Date.now()<deadline){
         const state=await page.evaluate(()=>({state:game.state,timeUp:game.timeUp,phase:game.getActiveSkillSession('paperFold')?.data.phase,ready:game.isSkillReadyForActivation(),locked:game.isGameplayInputLocked(),pending:!!game.pendingClear}));
         if(state.state==='result')break;
-        if(state.phase){if(state.phase==='ready')await trace(straight,{delay:25});else await page.waitForTimeout(25);continue;}
+        if(state.phase){const route=state.phase==='ready'?await naturalRoute():[];if(route.length>=2)await trace(route,{delay:25});else await page.waitForTimeout(25);continue;}
         if(state.ready&&!state.locked){await page.keyboard.press('Space');await page.waitForTimeout(30);continue;}
         if(!state.locked&&!state.pending&&!state.timeUp){
           const action=await page.evaluate(()=>{
@@ -114,6 +146,6 @@ try{
       result.plays.push(play);await writeFile(`${out}/browser.json`,JSON.stringify(result,null,2));console.log(JSON.stringify({tsum,seed,coins:play.coins,activations:play.activations,frameMs:play.frameMs,renderMs:play.renderMs}));
     }
   }
-  assert.deepEqual(errors,[]);result.method='Chromium, seeded five-type boards, no items; real mouse/touch. QA gold forced only in screenshot. Natural skill starts with debug charge. Full plays never refill gauge or edit board; greedy bomb-first normal chains, vertical folds, 25 ms per sample. Gaston uses same normal chain bot without specialist optimisation. Not a human benchmark.';
+  assert.deepEqual(errors,[]);result.method='Chromium; real mouse/touch. Functional QA arranges real Tsum bodies in a fixture; gold forced only in screenshot. Natural skill starts with debug charge, then traces actual adjacent Tsum centers with no board editing or refill waits. Full-play mode uses greedy normal chains and descending adjacent Tsum traces, no gauge refill/board edits. Not a human benchmark.';
   await writeFile(`${out}/browser.json`,JSON.stringify(result,null,2));console.log(JSON.stringify({checks,errors,naturalSkills:result.naturalSkills}));
 }finally{await browser.close();}

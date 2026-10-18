@@ -90,17 +90,18 @@ export function hidePaperBody(game,body){
   const f=session(game)?.data.fold;
   return !!f&&f.plan.movingIds.has(body.id);
 }
-export function drawPaperFold(ctx,game){
-  const s=session(game);if(!s)return;const d=s.data,f=d.fold;
-  ctx.save();ctx.beginPath();ctx.ellipse(207,360,201,220,0,0,Math.PI*2);ctx.clip();
-  if(f){
+function drawFold(ctx,game,f,opening=false){
+  ctx.save();
+  if(opening)ctx.globalAlpha=Math.max(0,(TUNING.foldMs-f.elapsedMs)/(TUNING.foldMs-TUNING.impactMs));
     const t=f.elapsedMs/TUNING.foldMs;
+    if(!opening){
     ctx.save();
     path(ctx,f.plan.crease.polygon);ctx.closePath();
     if(!f.plan.foldInside){ctx.rect(0,140,414,440);ctx.clip('evenodd');}else ctx.clip();
     ctx.fillStyle='#172d45';ctx.fillRect(0,140,414,440);ctx.restore();
+    }
     // The complete textured sheet lifts, casts a soft shadow, turns over and opens.
-    ctx.save();ctx.globalAlpha=Math.max(0,1-Math.max(0,t-0.88)/0.12);
+    ctx.save();ctx.globalAlpha*=Math.max(0,1-Math.max(0,t-0.88)/0.12);
     if(f.sheet){
       ctx.save();ctx.shadowColor='rgba(0,8,24,0.7)';ctx.shadowBlur=16;ctx.fillStyle='rgba(0,8,24,0.28)';
       for(const v of f.plan.transforms){const p=projected(v,f);ctx.beginPath();ctx.ellipse(p.x,p.y+10,v.node.radius*1.3,v.node.radius*0.5,0,0,Math.PI*2);ctx.fill();}
@@ -119,15 +120,30 @@ export function drawPaperFold(ctx,game){
     if(t>0.5&&t<0.85){
       const pulse=Math.sin((t-0.5)/0.35*Math.PI);
       for(const n of f.plan.targets){const p=f.plan.transformById.get(n.id)||n;
-        ctx.strokeStyle=glow;ctx.globalAlpha=pulse;ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(p.x,p.y,n.radius*(1-pulse*0.4),n.radius*(1-pulse*0.75),0,0,Math.PI*2);ctx.stroke();}
-      ctx.globalAlpha=1;
+        ctx.strokeStyle=glow;ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(p.x,p.y,n.radius*(1-pulse*0.4),n.radius*(1-pulse*0.75),0,0,Math.PI*2);ctx.stroke();}
     }
-  }else if(d.stroke.length){ctx.strokeStyle='#b9ffef';ctx.shadowColor='#78ffe1';ctx.shadowBlur=15;ctx.lineWidth=4;ctx.lineJoin='round';ctx.lineCap='round';path(ctx,d.stroke);ctx.stroke();}
+  ctx.restore();
+}
+export function drawPaperFold(ctx,game){
+  const s=session(game);if(!s)return;const d=s.data,f=d.fold;
+  const locked=game.paused||game.isGameplayInputLocked({ignoreActionLock:true});
+  ctx.save();ctx.beginPath();ctx.ellipse(207,360,201,220,0,0,Math.PI*2);ctx.clip();
+  if(d.openingFold)drawFold(ctx,game,d.openingFold,true);
+  if(f)drawFold(ctx,game,f);
+  if(d.stroke.length){
+    ctx.strokeStyle='#b9ffef';ctx.shadowColor='#78ffe1';ctx.shadowBlur=15;ctx.lineWidth=4;ctx.lineJoin='round';ctx.lineCap='round';path(ctx,d.stroke);ctx.stroke();
+    ctx.shadowBlur=0;ctx.lineWidth=2;
+    for(const node of d.traceNodes){ctx.beginPath();ctx.arc(node.x,node.y,game.getBodyRadius(node)+3,0,Math.PI*2);ctx.stroke();}
+  }
+  if(locked){ctx.shadowBlur=0;ctx.fillStyle=`rgba(0,8,24,${TUNING.lockedBoardAlpha})`;ctx.fillRect(0,140,414,440);}
   ctx.restore();ctx.save();
   ctx.fillStyle='rgba(8,24,42,0.9)';ctx.beginPath();ctx.roundRect(65,158,284,54,15);ctx.fill();
   ctx.textAlign='center';ctx.fillStyle=f?.jackpot?'#ffe173':'#b3ffe9';ctx.font='bold 17px sans-serif';
   ctx.fillText(f?.jackpot?'GOLD BACK · JACKPOT':`PAPER FOLD  ${(d.timeMs/1000).toFixed(1)}s`,207,181);
   ctx.font='12px sans-serif';ctx.fillStyle='#fff3d4';
-  ctx.fillText(`${d.combo} FOLDS · 巻き込み +${Math.round(Math.min(TUNING.comboCap,d.combo*TUNING.comboStep)*100)}% · ${d.phase==='settling'?'補充中':d.phase==='folding'?'FOLDING': 'なぞって離す'}`,207,201);
+  const status=locked?'操作不可 · 消去中':d.phase==='drawing'?`${d.traceNodes.length}個選択 · 離して折る`:'操作OK · ツムをなぞる';
+  ctx.fillText(`${d.combo} FOLDS · 巻き込み +${Math.round(Math.min(TUNING.comboCap,d.combo*TUNING.comboStep)*100)}%`,207,201);
+  ctx.fillStyle=locked?'#ffd3a2':'#9bffe2';ctx.font='bold 14px sans-serif';
+  ctx.fillText(status,207,232);
   ctx.restore();
 }

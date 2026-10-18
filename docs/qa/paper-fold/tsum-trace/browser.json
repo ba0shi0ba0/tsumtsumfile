@@ -1,0 +1,14 @@
+{
+  "checks": [
+    "activation removes one sub type and 500 weighted spawns exclude it",
+    "background strokes cannot create a crease",
+    "real mouse Tsum trace; at impact input unlocks while opening and replacement bodies still fall",
+    "real curved touch input and forced golden reverse rendering",
+    "touch cancellation never commits a fold",
+    "SL1–6 real input, award, natural expiry and normal-state restoration"
+  ],
+  "errors": [],
+  "naturalSkills": [],
+  "plays": [],
+  "method": "Chromium; real mouse/touch. Functional QA arranges real Tsum bodies in a fixture; gold forced only in screenshot. Natural skill starts with debug charge, then traces actual adjacent Tsum centers with no board editing or refill waits. Full-play mode uses greedy normal chains and descending adjacent Tsum traces, no gauge refill/board edits. Not a human benchmark."
+}
