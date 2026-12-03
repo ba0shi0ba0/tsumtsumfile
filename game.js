@@ -5460,7 +5460,7 @@ class Game {
     const pos = this.getPointerPosition(event);
     if (this.manualDragPointerId === null) {
       this.dragPointer = pos;
-      this.manualDragPoint = pos;
+      this.manualDragPoint = null;
       this.manualDragPointerId = event.pointerId;
     }
     if (this.canvas.setPointerCapture) {
@@ -5614,6 +5614,7 @@ class Game {
       return;
     }
     if (!this.actionLock && this.inputRouter.beginBubbleGesture(pos, event.pointerId)) {
+      this.manualDragPoint = pos;
       this.noteAction();
       return;
     }
@@ -5627,6 +5628,7 @@ class Game {
     if (bomb) {
       return;
     }
+    this.manualDragPoint = pos;
     if (this.inputRouter.handleChainStart(pos)) {
       this.noteAction();
       return;
@@ -5719,6 +5721,43 @@ class Game {
     return points;
   }
 
+  canFollowManualChain() {
+    return this.state === "playing" && !this.paused && (!this.timeUp || this.dragging) &&
+      !this.heldBombInput && !this.deferredSkillInput && !this.isCoingainInputLocked() &&
+      !this.isGameplayInputLocked({ ignoreActionLock: true }) &&
+      (this.dragging || !this.actionLock || this.canQueueChainDuringActiveClear());
+  }
+
+  advanceManualChainSegment(from, to) {
+    if (!this.dragging) {
+      if (from.x === to.x && from.y === to.y) return null;
+      const { hits } = collectSegmentCandidates(
+        from, to, this.tsums,
+        (tsum) => this.getBodyRadius(tsum) * CHAIN_INPUT_TUNING.startRadiusScale,
+        (tsum) => this.isManualChainTarget(tsum) && !isLaserWeaveHeld(this, tsum)
+      );
+      for (const { node, entry } of hits) {
+        const contact = { x: from.x + (to.x - from.x) * entry, y: from.y + (to.y - from.y) * entry };
+        if (!this.startChain(node, contact)) continue;
+        return this.extendChainSegment(contact, to);
+      }
+      return null;
+    }
+    return this.extendChainSegment(from, to);
+  }
+
+  updateHeldChainAfterPhysics(previousPositions) {
+    const pos = this.manualDragPoint;
+    if (!pos || this.manualDragPointerId == null || this.aiChainAnimating ||
+      getPaperFold(this) || this.chainRule?.mode === "finalBattleHook" || !this.canFollowManualChain()) return;
+    if (!this.dragging) {
+      const tsum = this.findChainStartTsumAt(pos.x, pos.y);
+      if (tsum) this.startChain(tsum, pos);
+      return;
+    }
+    if (this.extendChainSegment(pos, pos, 1, { previousPositions }).added) this.noteAction();
+  }
+
   onPointerMove(event) {
     if (getPaperFold(this) && event.pointerId !== this.manualDragPointerId) return;
     if (this.heldBombInput) return;
@@ -5742,17 +5781,13 @@ class Game {
     }
     const moveDistance = this.manualDragPoint ? distance(this.manualDragPoint.x, this.manualDragPoint.y, pos.x, pos.y) : 0;
     this.inputRouter.trackBubbleGesture(pos, event.pointerId);
-    const isManualChain = (
-      this.dragging &&
-      this.manualDragPoint &&
-      this.manualDragPointerId === event.pointerId
-    );
-    if (!isManualChain) {
+    const isManualGesture = this.manualDragPoint && this.manualDragPointerId === event.pointerId;
+    if (!isManualGesture) {
       this.processDragPoint(pos);
       this.chainTelemetry?.move(measure, 1, moveDistance, performance.now() - measure, 0, 0, 0, 0);
       return;
     }
-    if (this.processDragPoint(pos, false, false)) {
+    if (this.processDragPoint(pos, false, false) || !this.canFollowManualChain()) {
       this.manualDragPoint = pos;
       this.chainTelemetry?.move(measure, 1, moveDistance, performance.now() - measure, 0, 0, 0, 0);
       return;
@@ -5761,16 +5796,17 @@ class Game {
     const totals = { examined: 0, added: 0, crossed: 0, rejected: 0 };
     let previous = this.manualDragPoint;
     for (const point of points) {
-      const result = this.extendChainSegment(previous, point);
+      const result = this.advanceManualChainSegment(previous, point);
+      previous = point;
+      if (!result) continue;
       totals.examined += result.examined;
       totals.added += result.added;
       totals.crossed += result.crossed;
       totals.rejected += result.rejected;
-      previous = point;
     }
     this.manualDragPoint = pos;
     this.dragPointer = pos;
-    this.noteAction();
+    if (this.dragging) this.noteAction();
     this.chainTelemetry?.move(measure, points.length, moveDistance, performance.now() - measure,
       totals.examined, totals.added, totals.crossed, totals.rejected);
   }
@@ -5834,18 +5870,19 @@ class Game {
     )) {
       return;
     }
-    if (this.state === "playing" && this.dragging) {
-      if (event.type === "pointercancel") this.cancelActiveChain();
-      else {
-        if (finalSegmentStart && !this.paused && !this.isGameplayInputLocked({ ignoreActionLock: true })) {
-          let previous = finalSegmentStart;
-          for (const point of this.getManualDragPoints(event, this.canvas.getBoundingClientRect())) {
-            if (previous.x !== point.x || previous.y !== point.y) this.extendChainSegment(previous, point);
-            previous = point;
-          }
-        }
-        this.finishChain();
+    if (this.state === "playing") {
+      if (event.type === "pointercancel") {
+        if (this.dragging) this.cancelActiveChain();
+        return;
       }
+      if (finalSegmentStart && this.canFollowManualChain()) {
+        let previous = finalSegmentStart;
+        for (const point of this.getManualDragPoints(event, this.canvas.getBoundingClientRect())) {
+          if (previous.x !== point.x || previous.y !== point.y) this.advanceManualChainSegment(previous, point);
+          previous = point;
+        }
+      }
+      if (this.dragging) this.finishChain();
     }
   }
 
@@ -11422,7 +11459,7 @@ class Game {
     let bestDistance = Infinity;
     for (const tsum of this.tsums) {
       if (isLaserWeaveHeld(this, tsum)) continue;
-      if (tsum.dead || tsum.removing || tsum.clearOccupying || this.boardState.isFrozen(tsum) || !this.isTsumInPlayArea(tsum)) continue;
+      if (!this.isManualChainTarget(tsum)) continue;
       const d = distance(x, y, tsum.x, tsum.y);
       if (d <= this.getBodyRadius(tsum) * CHAIN_INPUT_TUNING.startRadiusScale && d < bestDistance) {
         candidate = tsum;
@@ -11430,6 +11467,12 @@ class Game {
       }
     }
     return candidate;
+  }
+
+  isManualChainTarget(tsum, allowEntering = true) {
+    return !tsum.dead && !tsum.removing && !tsum.clearOccupying &&
+      !this.boardState.isFrozen(tsum) &&
+      (this.isTsumInPlayArea(tsum) || (allowEntering && tsum.spawnedAboveField && tsum.y >= FIELD_TOP));
   }
 
   findBombAt(x, y) {
@@ -11802,10 +11845,10 @@ class Game {
   }
 
   extendChain(pos) {
-    return Game.prototype.extendChainSegment.call(this, pos, pos, 1);
+    return Game.prototype.extendChainSegment.call(this, pos, pos, 1, { allowEntering: false });
   }
 
-  extendChainSegment(from, to, maxAdded = Infinity) {
+  extendChainSegment(from, to, maxAdded = Infinity, { previousPositions = null, allowEntering = true } = {}) {
     const stats = { examined: 0, added: 0, crossed: 0, rejected: 0 };
     if (!this.dragging || !this.chain.length || !from || !to) return stats;
     this.dragPointer = to;
@@ -11826,11 +11869,18 @@ class Game {
         return stats;
       }
     }
+    const extensionRadius = (tsum) => this.getBodyRadius(tsum) * CHAIN_INPUT_TUNING.extensionRadiusScale;
     const { hits, examined } = collectSegmentCandidates(
       from, to, this.tsums,
-      (tsum) => this.getBodyRadius(tsum) * CHAIN_INPUT_TUNING.extensionRadiusScale,
-      (tsum) => !tsum.dead && !tsum.removing && !tsum.clearOccupying && !tsum.inChain &&
-        !this.boardState.isFrozen(tsum) && this.isTsumInPlayArea(tsum),
+      extensionRadius,
+      (tsum) => {
+        if (tsum.inChain || !Game.prototype.isManualChainTarget.call(this, tsum, allowEntering)) return false;
+        if (!previousPositions) return true;
+        // In a physics update, only a target entering the held point can extend the trace.
+        const previous = previousPositions.get(String(tsum.id));
+        return previous && (previous.y < FIELD_TOP ||
+          distance(previous.x, previous.y, to.x, to.y) > extensionRadius(tsum));
+      },
       (tsum) => this.getBodyRadius(tsum) * CHAIN_INPUT_TUNING.endpointRadiusScale
     );
     stats.examined = examined;
@@ -13891,10 +13941,11 @@ class Game {
     updateAutoChainClock(this);
 
     if (!gameplayPauseState.physicsPaused && !this.autoChainCapacity) {
-      this.strongestModeCoronationElsaTemporalPositions = new Map(this.tsums.map((tsum) => [String(tsum.id), {
+      const positionsBeforePhysics = new Map(this.tsums.map((tsum) => [String(tsum.id), {
         x: Number(tsum.x) || 0,
         y: Number(tsum.y) || 0
       }]));
+      this.strongestModeCoronationElsaTemporalPositions = positionsBeforePhysics;
       this.physicsAccumulator += dt / FIXED_STEP;
       let steps = 0;
       const physicsMeasure = this.chainTelemetry ? performance.now() : 0;
@@ -13905,6 +13956,7 @@ class Game {
         steps += 1;
       }
       if (this.chainTelemetry && steps) this.chainTelemetry.sample("physicsMs", performance.now() - physicsMeasure);
+      if (steps && this.manualDragPoint) this.updateHeldChainAfterPhysics(positionsBeforePhysics);
       for (const tsum of this.tsums) {
         tsum.update(dt);
       }

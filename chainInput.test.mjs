@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { Game } from './game.js';
 import { CHAIN_INPUT_TUNING, segmentCircleEntry } from './chainInput.js';
+import { FIELD_TOP } from './config.js';
 
 const node = (id, x, y, type = 'red') => ({ id, x, y, radius: 10, type: { id: type }, inChain: false });
 
@@ -97,6 +98,89 @@ function releaseGame() {
   game.finishChain = () => { game.committed = game.chain.map((item) => item.id); };
   return game;
 }
+
+function unselectedGame(nodes) {
+  const game = gameWith(nodes);
+  game.cancelActiveChain();
+  Object.assign(game, {
+    state: 'playing', inputEnabled: true, width: 414, height: 736,
+    manualDragPointerId: null, bombs: [],
+    canvas: { getBoundingClientRect: () => ({ left: 0, top: 0, width: 414, height: 736 }) },
+    isTsumInPlayArea: Game.prototype.isTsumInPlayArea,
+    isCoingainInputLocked: () => false, noteAction() {},
+    skillRuntime: { captureHeldFinalBattleHookInput: () => false, releaseHeldFinalBattleHookInput() {} },
+    inputRouter: {
+      beginBubbleGesture: () => false, handleTap: () => false, handleChainStart: () => false,
+      trackBubbleGesture() {}, handleDrag: () => false, handlePointerUp: () => false,
+      finishBubbleGesture: () => false
+    }
+  });
+  return game;
+}
+
+const pointer = (clientX, clientY, pointerId = 7) => ({ clientX, clientY, pointerId });
+
+test('an empty press can start and extend a chain across Tsums between move samples', () => {
+  const nodes = [node('a', 100, 300), node('b', 125, 300), node('c', 150, 300)];
+  const game = unselectedGame(nodes);
+  game.onPointerDown(pointer(60, 270));
+  game.onPointerMove(pointer(180, 300, 8));
+  game.onPointerMove(pointer(60, 300));
+  assert.equal(game.dragging, false);
+  game.onPointerMove(pointer(180, 300));
+  assert.deepEqual(game.chain, nodes);
+});
+
+test('the release segment can start a chain when it is the first movement after an empty press', () => {
+  const nodes = [node('a', 100, 300), node('b', 125, 300), node('c', 150, 300)];
+  const game = unselectedGame(nodes);
+  let committed;
+  game.finishChain = () => { committed = game.chain.slice(); };
+  game.onPointerDown(pointer(60, 300));
+  game.onPointerUp({ ...pointer(180, 300), type: 'pointerup' });
+  assert.deepEqual(committed, nodes);
+});
+
+test('a falling Tsum can start a held chain as it enters the field under the finger', () => {
+  const falling = { ...node('falling', 200, FIELD_TOP - 1), spawnedAboveField: true };
+  const game = unselectedGame([falling]);
+  game.onPointerDown(pointer(200, FIELD_TOP + 8));
+  assert.equal(game.dragging, false);
+  const previous = new Map([[falling.id, { x: falling.x, y: falling.y }]]);
+  falling.y = FIELD_TOP + 1;
+  assert.equal(game.isTsumInPlayArea(falling), false);
+  game.updateHeldChainAfterPhysics(previous);
+  assert.deepEqual(game.chain, [falling]);
+});
+
+test('a held chain adds a Tsum entering the finger hit area and skips a stationary overlap', () => {
+  const first = node('a', 200, 300);
+  const overlap = node('overlap', 208, 300);
+  const falling = node('falling', 200, 285);
+  const game = unselectedGame([first, overlap, falling]);
+  game.onPointerDown(pointer(200, 300));
+  const previous = new Map(game.tsums.map(({ id, x, y }) => [id, { x, y }]));
+  falling.y = 290;
+  game.updateHeldChainAfterPhysics(previous);
+  assert.deepEqual(game.chain, [first, falling]);
+});
+
+test('hover, a consumed tap, and a cancelled empty press cannot start a chain', () => {
+  const target = node('a', 100, 300);
+  const game = unselectedGame([target]);
+  game.onPointerMove(pointer(100, 300));
+  assert.equal(game.dragging, false);
+  game.inputRouter.handleTap = () => true;
+  game.onPointerDown(pointer(70, 300));
+  game.onPointerMove(pointer(100, 300));
+  assert.equal(game.dragging, false);
+  game.onPointerUp({ ...pointer(100, 300), type: 'pointerup' });
+  game.inputRouter.handleTap = () => false;
+  game.onPointerDown(pointer(70, 300));
+  game.onPointerUp({ ...pointer(100, 300), type: 'pointercancel' });
+  game.onPointerMove(pointer(100, 300));
+  assert.equal(game.dragging, false);
+});
 
 test('release includes the final movement even without a preceding pointermove', () => {
   const game = releaseGame();
