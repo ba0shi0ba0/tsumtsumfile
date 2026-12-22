@@ -212,17 +212,21 @@ export function attachSequentialSplashGroups(request, primaryTargets, splashGrou
   if (!Array.isArray(primaryTargets) || !primaryTargets.length || !Array.isArray(splashGroups) || !splashGroups.length) {
     return;
   }
-  request.sequentialPrimaryTargets = primaryTargets;
-  request.sequentialSplashGroups = splashGroups;
+  if (!Array.isArray(request.sequentialPrimaryTargets) || !request.sequentialPrimaryTargets.length) {
+    request.sequentialPrimaryTargets = primaryTargets;
+  }
+  request.sequentialSplashGroups = Array.isArray(request.sequentialSplashGroups) && request.sequentialSplashGroups.length
+    ? request.sequentialSplashGroups.concat(splashGroups)
+    : splashGroups;
   if (game?.sequentialSplashClearDebug) {
-    const primaryIdSet = new Set(primaryTargets.map((tsum) => tsum.id));
-    const triggerInPrimary = splashGroups.every((group) => primaryIdSet.has(group.triggerId));
+    const primaryIdSet = new Set(request.sequentialPrimaryTargets.map((tsum) => tsum.id));
+    const triggerInPrimary = request.sequentialSplashGroups.every((group) => primaryIdSet.has(group.triggerId));
     console.log("[SEQUENTIAL SPLASH DEBUG] onAugmentClear", {
       source: sourceLabel,
-      primaryCount: primaryTargets.length,
+      primaryCount: request.sequentialPrimaryTargets.length,
       targetsCount: request.targets.length,
-      groupCount: splashGroups.length,
-      groupSizes: splashGroups.map((group) => group.targets.length),
+      groupCount: request.sequentialSplashGroups.length,
+      groupSizes: request.sequentialSplashGroups.map((group) => group.targets.length),
       triggerInPrimary
     });
   }

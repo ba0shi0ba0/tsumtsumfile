@@ -28,6 +28,7 @@ import {
   shouldTapStrongestModeCoronationElsaCompletedIce
 } from '../strongestModeLogic.js';
 import { computeCoronationElsaFreezePreview } from '../skills/skillHelpers.js';
+import { strongestSkillStrategies } from './strongestModeController.js';
 
 export const CORONATION_ELSA_ICE_CONNECT_DISTANCE = 78;
 export const coronationElsaPlannerNowMs = () => (

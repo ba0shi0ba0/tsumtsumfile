@@ -8,6 +8,7 @@ import {
   CORONATION_ELSA_FREEZE_STACK_STYLES,
   JUDY_NICK_MOVING_FREEZE_KIND
 } from './shared.js';
+import { buildCoronationElsaFreezeLayerHistogram } from '../skills/skillHelpers.js';
 
 export class BoardStateService {
 

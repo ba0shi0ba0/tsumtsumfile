@@ -21,6 +21,7 @@ import {
 import { buildCoinFlightAwardPlan } from '../coinFlights.js';
 import { getLaserWeaveSession } from '../laserWeave.js';
 import { Tsum, Bomb } from './tsum.js';
+import { skillValue } from './shared.js';
 
 export class ClearPipeline {
   constructor(game, board, runtime) {
@@ -118,7 +119,11 @@ export class ClearPipeline {
         uniqueGroupTargets.push(target);
       }
       if (uniqueGroupTargets.length) {
-        sequentialSplashGroupsByTrigger.set(group.triggerId, uniqueGroupTargets);
+        const existing = sequentialSplashGroupsByTrigger.get(group.triggerId);
+        sequentialSplashGroupsByTrigger.set(
+          group.triggerId,
+          existing ? existing.concat(uniqueGroupTargets) : uniqueGroupTargets
+        );
       }
     }
     this.game.pendingClear = {
@@ -161,6 +166,14 @@ export class ClearPipeline {
     while (info.nextRemoveIndex < primaryTargets.length) {
       const target = primaryTargets[info.nextRemoveIndex];
       if (!target || target.dead || target.removing) {
+        if (target) {
+          const skippedSplash = info.sequentialSplashGroupsByTrigger?.get(target.id) || [];
+          for (const splashTarget of skippedSplash) {
+            if (splashTarget && !splashTarget.dead && !splashTarget.removing) {
+              splashTarget.beginRemove();
+            }
+          }
+        }
         info.nextRemoveIndex += 1;
         continue;
       }
@@ -235,6 +248,13 @@ export class ClearPipeline {
       while (info.chainRemoveElapsed >= info.chainStepInterval && info.nextRemoveIndex < primaryTargets.length) {
         info.chainRemoveElapsed -= info.chainStepInterval;
         this.startNextSequentialChainTarget(info);
+      }
+    }
+    if (!info.bombCancelled && info.nextRemoveIndex >= primaryTargets.length) {
+      for (const target of info.targets) {
+        if (target && !target.dead && !target.removing) {
+          target.beginRemove();
+        }
       }
     }
     if (!info.pendingBombClears?.length && chainComplete()) {
@@ -335,12 +355,12 @@ export class ClearPipeline {
 
   buildPreparedClear(spec) {
     const request = {
-      scoreMultiplier: 1,
-      coinMultiplier: 1,
-      chargeMultiplier: 1,
+      ...spec,
+      scoreMultiplier: spec.scoreMultiplier ?? 1,
+      coinMultiplier: spec.coinMultiplier ?? 1,
+      chargeMultiplier: spec.chargeMultiplier ?? 1,
       allowBomb: spec.allowBomb !== false,
-      timer: spec.timer ?? (spec.source === "chain" ? 0.18 : 0.16),
-      ...spec
+      timer: spec.timer ?? (spec.source === "chain" ? 0.18 : 0.16)
     };
     if (request.visual && !(request.visual.durationMs > 0)) {
       request.visual = {

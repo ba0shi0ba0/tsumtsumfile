@@ -2003,3 +2003,94 @@ test("Final Battle Hook active input retries its three-chain before bombs or oth
   assert.equal(Game.prototype.performStrongestModeStep.call(harness), true);
   assert.deepEqual(calls, [["first", angryHook.id, "second"]]);
 });
+
+function withHeadlessStrongestGame(t, tsumId, { skillVisualsEnabled = true } = {}) {
+  const originalWindow = Object.getOwnPropertyDescriptor(globalThis, "window");
+  const originalDocument = Object.getOwnPropertyDescriptor(globalThis, "document");
+  globalThis.window = {
+    devicePixelRatio: 1,
+    addEventListener() {},
+    removeEventListener() {},
+    location: { search: "" }
+  };
+  globalThis.document = {
+    documentElement: { dataset: {} },
+    addEventListener() {},
+    removeEventListener() {}
+  };
+  const canvas = {
+    style: {},
+    getContext: () => ({ setTransform() {} }),
+    getBoundingClientRect: () => ({ width: 414, height: 736 }),
+    addEventListener() {},
+    removeEventListener() {}
+  };
+  const game = new Game(canvas, {
+    role: "cpu",
+    inputEnabled: false,
+    persistenceEnabled: false,
+    managedLoop: true,
+    renderQualityMode: "light"
+  });
+  t.after(() => {
+    game.destroy?.();
+    if (originalWindow) Object.defineProperty(globalThis, "window", originalWindow);
+    else delete globalThis.window;
+    if (originalDocument) Object.defineProperty(globalThis, "document", originalDocument);
+    else delete globalThis.document;
+  });
+  game.selectTsum(tsumId, 6);
+  game.skillVisualsEnabled = skillVisualsEnabled;
+  game.strongestModeEnabled = true;
+  game.startGame();
+  game.skillSystem.charge = game.skillSystem.cost || 20;
+  return game;
+}
+
+test("strongest mode executes skills without throwing or freezing for Coronation Elsa, Guiding Moana, Gaston, and Namine", (t) => {
+  const cases = [
+    { id: "coronationElsa", skillVisualsEnabled: false, frames: 600 },
+    { id: "guidingMoana", skillVisualsEnabled: false, frames: 600 },
+    { id: "gaston", skillVisualsEnabled: true, frames: 480 },
+    { id: "namine", skillVisualsEnabled: false, frames: 600 }
+  ];
+  for (const entry of cases) {
+    const game = withHeadlessStrongestGame(t, entry.id, { skillVisualsEnabled: entry.skillVisualsEnabled });
+    let skillActivations = 0;
+    const origActivate = game.attemptSkillActivation.bind(game);
+    game.attemptSkillActivation = (...args) => {
+      const ok = origActivate(...args);
+      if (ok) skillActivations += 1;
+      return ok;
+    };
+    let lastScore = 0;
+    let lastProgressFrame = 0;
+    for (let f = 0; f < entry.frames; f++) {
+      if (game.state !== "playing") break;
+      game.update(1 / 60);
+      if (game.score !== lastScore) {
+        lastScore = game.score;
+        lastProgressFrame = f;
+      }
+      assert.ok(
+        f - lastProgressFrame < 300,
+        `${entry.id} stalled in strongest mode at frame ${f} (pendingClear=${JSON.stringify(game.pendingClear?.source || null)}, timer=${game.pendingClear?.timer})`
+      );
+    }
+    assert.ok(skillActivations >= 1, `${entry.id} should activate skill at least once`);
+    assert.ok(game.score > 0, `${entry.id} should score during strongest mode`);
+  }
+});
+
+test("ClearPipeline.buildPreparedClear preserves default timer when spec.timer is explicitly undefined", (t) => {
+  const game = withHeadlessStrongestGame(t, "gaston", { skillVisualsEnabled: true });
+  const target = game.tsums[0];
+  const prepared = game.clearPipeline.buildPreparedClear({
+    source: "skill",
+    targets: [target],
+    timer: undefined
+  });
+  assert.ok(prepared);
+  assert.equal(Number.isFinite(prepared.timer), true);
+  assert.ok(prepared.timer > 0);
+});
