@@ -7,6 +7,7 @@ import { normalizeCheatSettings } from '../cheatSettings.js';
 import { SKILL_TIMING_TABLE } from '../gameplayTiming.js';
 import { resetDopa } from '../dopa.js';
 import { getLaserWeaveSession, isLaserWeaveFiring, resetLaserWeave, finishLaserWeaveAtTimeUp } from '../laserWeave.js';
+import { resolveResultGrade } from '../gameFeel.js';
 
 class RunLifecycleMixin {
   saveProgress() {
@@ -348,8 +349,17 @@ class RunLifecycleMixin {
     this.gameFeel?.emit('bomb', {
       centers: bombsToExplode.map((entry) => ({ x: entry.x, y: entry.y })),
       chainLength: bombsToExplode.length,
+      bombType: bomb.bombType,
       color: BOMB_DATA[bomb.bombType].color
     });
+    if (canBombCancel && chainRemaining.length > 0) {
+      this.gameFeel?.emit('bomb-cancel', {
+        x: bomb.x,
+        y: bomb.y,
+        count: chainRemaining.length
+      });
+      this.addFloatingText(bomb.x, bomb.y - 34, "FAST!", "#7ef6ff", 20, 0.55);
+    }
     bombsToExplode.forEach((entry, index) => {
       const escalation = Math.min(3, index);
       this.createShockwave(
@@ -477,8 +487,13 @@ class RunLifecycleMixin {
     const expBase = Math.round(this.totalCleared * 1.2 + this.comboSystem.maxCombo * 0.8 + this.feverSystem.feverCount * 30 + this.expBonus);
     const exp = this.activeItems.exp ? Math.round(expBase * 1.1) : expBase;
 
+    const previousBestScore = this.getStoredHighScore?.() || 0;
+    const isNewRecord = Boolean(this.persistenceEnabled && finalScore > 0 && finalScore > previousBestScore);
     if (this.persistenceEnabled) {
       this.coins += finalCoins;
+      if (isNewRecord) {
+        this.updateHighScore?.(finalScore);
+      }
     }
     this.debugLog?.(`[FINISH] Score=${finalScore} BaseCoins=${baseCoins} Multiplier=${coinMultiplier} Final=${finalCoins} TotalCoins=${this.coins}`);
     if (this.persistenceEnabled && this.saveProgress) this.saveProgress();
@@ -491,9 +506,12 @@ class RunLifecycleMixin {
       exp,
       totalCleared: this.totalCleared,
       itemCost: ITEM_DEFS.reduce((sum, item) => sum + (this.activeItems[item.key] ? item.cost : 0), 0),
-      scoreBaseText: `Base ${formatNumber(baseScore)}`
+      scoreBaseText: `Base ${formatNumber(baseScore)}`,
+      isNewRecord,
+      previousBestScore,
+      grade: resolveResultGrade(finalScore)
     };
-    this.gameFeel?.emit('result', { stats: this.resultStats });
+    this.gameFeel?.emit('result', { stats: this.resultStats, isNewRecord });
 
     if (this.onRunFinished && this.onRunFinished(this.resultStats, this)) {
       this.state = "battleWaiting";

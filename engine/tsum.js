@@ -100,7 +100,17 @@ export class Tsum {
           this.scale = lerp(this.scale, 1, clamp(dt * 14, 0, 1));
           this.alpha = lerp(this.alpha, 1, clamp(dt * 14, 0, 1));
           this.bounce = Math.max(0, this.bounce - dt * 3.4);
+          if (this.visualShockX || this.visualShockY) {
+            const shockDecay = Math.exp(-dt * 18);
+            this.visualShockX = Math.abs(this.visualShockX) < 0.08 ? 0 : this.visualShockX * shockDecay;
+            this.visualShockY = Math.abs(this.visualShockY) < 0.08 ? 0 : this.visualShockY * shockDecay;
+          }
           updateTsumVisualPhysicsState(this, dt);
+        }
+
+        applyVisualShock(dx, dy) {
+          this.visualShockX = clamp((this.visualShockX || 0) + dx, -10, 10);
+          this.visualShockY = clamp((this.visualShockY || 0) + dy, -10, 10);
         }
 
         draw(ctx, highlighted, time) {
@@ -129,7 +139,7 @@ export class Tsum {
           const drawLogicalCoronationFreeze = frozenEntry?.freezeKind === "coronationElsa";
 
           ctx.save();
-          ctx.translate(renderPosition.x, renderPosition.y);
+          ctx.translate(renderPosition.x + (this.visualShockX || 0), renderPosition.y + (this.visualShockY || 0));
           ctx.globalAlpha = this.alpha;
           ctx.shadowBlur = renderProfile.drawBodyShadows ? (highlighted ? 28 : 12) : 0;
           ctx.shadowColor = highlighted ? "rgba(255,255,255,0.95)" : "rgba(0,0,0,0.22)";

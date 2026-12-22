@@ -165,6 +165,7 @@ import {
   shouldUseHighBodyCountBroadphase
 } from './tsumSpatialHash.js';
 import { GameFeelController, calculateVisualChainCount } from './gameFeel.js';
+import { GameAudio } from './audio/gameAudio.js';
 import { CHAIN_INPUT_TUNING, collectSegmentCandidates, shouldArmBacktrack, shouldBacktrack } from './chainInput.js';
 import { ChainTelemetry } from './chainTelemetry.js';
 import { DOPA_TUNING, completeDopaFlight, getDopaCoinTable, registerDopaSkill, resetDopa } from './dopa.js';
@@ -270,6 +271,7 @@ class Game {
     this.itemSelection = this.blankItemSelection();
     this.activeItems = this.blankItemSelection();
 
+    this.gameAudio = new GameAudio(this);
     this.gameFeel = new GameFeelController({
       enabled: this.role === "player",
       getQualityProfile: () => this.getRenderQualityProfile(),
@@ -279,7 +281,8 @@ class Game {
           if (effect.particle) count += 1;
         }
         return count;
-      }
+      },
+      onEvent: (type, payload) => this.handleGameFeelEvent(type, payload)
     });
     this.ui = new UIRenderer(this);
     if (this.role === "player" && typeof document !== "undefined") {
@@ -474,6 +477,10 @@ class Game {
 
     this.score = 0;
     this.displayedScore = 0;
+    this.scoreHudPulse = 0;
+    this.coinHudPulse = 0;
+    this._lastHudScore = 0;
+    this._lastHudCoins = 0;
     this.timeRemaining = 60;
     this.gameDuration = 60;
     this.timeUp = false;
@@ -585,12 +592,17 @@ class Game {
     this._onPointerMove = (event) => this.onPointerMove(event);
     this._onPointerUp = (event) => this.onPointerUp(event);
     this._onKeyDown = (event) => {
+      const tag = event?.target?.tagName;
+      if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
       if (event.code === "Space" || event.key === " ") {
         unlockLaserWeaveAudio(this);
+        this.gameAudio?.unlock();
         event.preventDefault();
         if (this.state === "playing" && !this.isCoingainInputLocked()) {
           this.attemptSkillActivation(true);
         }
+      } else if ((event.code === "KeyM" || event.key === "m" || event.key === "M") && !event.ctrlKey && !event.metaKey && !event.altKey) {
+        this.toggleSfxMuted();
       }
     };
     this.canvas.addEventListener("pointerdown", this._onPointerDown);
@@ -628,6 +640,66 @@ class Game {
       this._onKeyDown = null;
       this._eventsBound = false;
     }
+    this.gameAudio?.destroy();
+  }
+
+  applyVisualRadialImpulse(cx, cy, radius = 165, strength = 6.5) {
+    if (this.role !== "player" || this.aiLearningMode) return;
+    const profile = this.getRenderQualityProfile?.();
+    if (profile && profile.gameFeelScale <= 0) return;
+    const scale = profile ? profile.gameFeelScale : 1;
+    const r = Math.max(24, Number(radius) || 165);
+    const power = (Number(strength) || 6.5) * scale;
+    for (const tsum of this.tsums || []) {
+      if (!tsum || tsum.dead || tsum.removing || tsum.inChain) continue;
+      const dx = tsum.x - cx;
+      const dy = tsum.y - cy;
+      const dist = Math.hypot(dx, dy);
+      if (dist <= 0.001 || dist >= r) continue;
+      const falloff = (1 - dist / r) ** 1.5;
+      tsum.applyVisualShock?.((dx / dist) * power * falloff, (dy / dist) * power * falloff);
+    }
+  }
+
+  handleGameFeelEvent(type, payload = {}) {
+    if (type === "clear") {
+      this.gameAudio?.playClear(payload.count, {
+        source: payload.source,
+        isBombCancel: !!payload.isBombCancel
+      });
+      if ((payload.count || 0) >= 15) {
+        this.applyVisualRadialImpulse(payload.x || WIDTH * 0.5, payload.y || FIELD_CENTER_Y, 175, payload.count >= 25 ? 8 : 5.5);
+      }
+    } else if (type === "bomb") {
+      this.gameAudio?.playBomb(payload.bombType || "normal", payload.chainLength || 1);
+      const centers = Array.isArray(payload.centers) ? payload.centers : [];
+      for (const center of centers) {
+        this.applyVisualRadialImpulse(center.x, center.y, BOMB_BLAST_RADIUS * 1.9, 7.5);
+      }
+    } else if (type === "bomb-cancel") {
+      this.gameAudio?.playBombCancel();
+      this.applyVisualRadialImpulse(payload.x || WIDTH * 0.5, payload.y || FIELD_CENTER_Y, 160, 5);
+    } else if (type === "combo") {
+      this.gameAudio?.playComboMilestone(payload.level || 1);
+    } else if (type === "skill-ready") {
+      this.gameAudio?.playSkillReady();
+    } else if (type === "skill-activate") {
+      this.gameAudio?.playSkillActivate();
+    } else if (type === "fever-start") {
+      this.gameAudio?.playFeverStart();
+    } else if (type === "result") {
+      this.gameAudio?.playResultFanfare({
+        isNewRecord: Boolean(payload?.isNewRecord || payload?.stats?.isNewRecord)
+      });
+    }
+  }
+
+  toggleSfxMuted() {
+    const muted = this.gameAudio?.toggleMuted?.() ?? false;
+    if (this.state === "playing") {
+      this.pushCenterMessage?.(muted ? "効果音 OFF" : "効果音 ON", muted ? "#cbd8e6" : "#fff3a8", 0.7);
+    }
+    return muted;
   }
 
   loadSave() {
@@ -869,8 +941,23 @@ class Game {
     return true;
   }
 
+  getStoredHighScore() {
+    if (!this.persistenceEnabled) {
+      return 0;
+    }
+    try {
+      const metaKey = STORAGE_KEY + "_meta";
+      const raw = localStorage.getItem(metaKey);
+      if (!raw) return 0;
+      const meta = JSON.parse(raw);
+      return Math.max(0, Number(meta?.highScore) || 0);
+    } catch {
+      return 0;
+    }
+  }
+
   // Reset minimal game state (used by menu flows)
-  updateHighScore() {
+  updateHighScore(scoreOverride = null) {
     if (!this.persistenceEnabled) {
       return;
     }
@@ -878,7 +965,8 @@ class Game {
       const metaKey = STORAGE_KEY + "_meta";
       const raw = localStorage.getItem(metaKey);
       const meta = raw ? JSON.parse(raw) : {};
-      meta.highScore = Math.max(meta.highScore || 0, this.score || 0);
+      const candidate = Number.isFinite(scoreOverride) ? scoreOverride : (this.score || 0);
+      meta.highScore = Math.max(meta.highScore || 0, candidate);
       localStorage.setItem(metaKey, JSON.stringify(meta));
     } catch (err) {
       console.warn('updateHighScore failed', err);
@@ -2375,7 +2463,7 @@ class Game {
         }
         this.judyNickGaugeManager.consumeSkill(mode);
         this.skillSystem.consume();
-        this.gameFeel?.emit('skill-activate');
+        this.gameFeel?.emit('skill-activate', { label: this.myTsum?.name || 'SKILL!', color: this.myTsum?.color || '#ffe57a' });
         this.triggerSkillButtonFeedback("ready");
         if (fromKeyboard) {
           this.addFloatingText(SKILL_BUTTON_RECT.x + SKILL_BUTTON_RECT.w * 0.5, SKILL_BUTTON_RECT.y + SKILL_BUTTON_RECT.h + 20, "SKILL!", "#ffe8a2", 16, 0.6);
@@ -2407,7 +2495,7 @@ class Game {
         deferred.ready = true;
         this.updateDeferredSkillInput?.(0);
       }
-      this.gameFeel?.emit('skill-activate');
+      this.gameFeel?.emit('skill-activate', { label: this.myTsum?.name || 'SKILL!', color: this.myTsum?.color || '#ffe57a' });
       this.triggerSkillButtonFeedback("ready");
       if (fromKeyboard) {
         this.addFloatingText(SKILL_BUTTON_RECT.x + SKILL_BUTTON_RECT.w * 0.5, SKILL_BUTTON_RECT.y + SKILL_BUTTON_RECT.h + 20, "SKILL!", "#ffe8a2", 16, 0.6);
@@ -2569,7 +2657,9 @@ class Game {
     this.chainSelectedAt.clear();
     this.chainSelectedAt.set(tsum.id, performance.now());
     this.dragPointer = pos;
-    this.gameFeel?.setChain(calculateVisualChainCount(this.chain), tsum.x, tsum.y);
+    const startVisualCount = calculateVisualChainCount(this.chain);
+    this.gameFeel?.setChain(startVisualCount, tsum.x, tsum.y);
+    this.gameAudio?.playChainLink(startVisualCount, { bombReady: startVisualCount >= (this.activeItems?.plusBomb ? 6 : 7) });
     this.noteAction();
     return true;
   }
@@ -2595,7 +2685,9 @@ class Game {
         this.chainSelectedAt?.delete(current.id);
         this.chainBacktrackArmed = false;
         this.chainTelemetry?.count("backtracks");
-        this.gameFeel?.setChain(calculateVisualChainCount(this.chain), previous.x, previous.y);
+        const backCount = calculateVisualChainCount(this.chain);
+        this.gameFeel?.setChain(backCount, previous.x, previous.y);
+        this.gameAudio?.playChainBacktrack(backCount);
         return stats;
       }
     }
@@ -2629,7 +2721,9 @@ class Game {
       this.chainSelectedAt ||= new Map();
       this.chainSelectedAt.set(candidate.id, performance.now());
       this.chainBacktrackArmed = false;
-      this.gameFeel?.setChain(calculateVisualChainCount(this.chain), candidate.x, candidate.y);
+      const nextVisualCount = calculateVisualChainCount(this.chain);
+      this.gameFeel?.setChain(nextVisualCount, candidate.x, candidate.y);
+      this.gameAudio?.playChainLink(nextVisualCount, { bombReady: nextVisualCount >= (this.activeItems?.plusBomb ? 6 : 7) });
       stats.added += 1;
       if (stats.added >= maxAdded) break;
     }
@@ -3356,6 +3450,20 @@ class Game {
     this.strongestModeCoronationElsaPlannerLastFrameCallCount = this.strongestModeCoronationElsaPlannerFrameCallCount;
     this.strongestModeCoronationElsaPlannerFrameCallCount = 0;
     this.displayedScore = lerp(this.displayedScore, this.score, clamp(dt * 8, 0, 1));
+    const hudDecay = Math.exp(-Math.max(0, dt) * 11);
+    this.scoreHudPulse = (this.scoreHudPulse || 0) * hudDecay;
+    this.coinHudPulse = (this.coinHudPulse || 0) * hudDecay;
+    if (this.scoreHudPulse < 0.01) this.scoreHudPulse = 0;
+    if (this.coinHudPulse < 0.01) this.coinHudPulse = 0;
+    if (this.score > (this._lastHudScore || 0)) {
+      this.scoreHudPulse = 1;
+    }
+    this._lastHudScore = this.score;
+    const displayedRunCoins = this.getDisplayedRunCoins ? this.getDisplayedRunCoins() : (this.displayedCoinBonus || 0);
+    if (displayedRunCoins > (this._lastHudCoins || 0)) {
+      this.coinHudPulse = 1;
+    }
+    this._lastHudCoins = displayedRunCoins;
     this.updateEffects(dt);
     updateLaserWeaveVisuals(this, dt);
     this.gameFeel?.update(dt);
@@ -3490,6 +3598,9 @@ class Game {
 
     if (this.timeRemaining > 0) {
       this.timeUp = false;
+      if (this.timeRemaining <= 5) {
+        this.gameAudio?.playCountdownTick(this.timeRemaining);
+      }
     }
 
     if (this.timeUp && !evolutionLocked(this) && !this.dragging && !this.actionLock && !this.pendingClear && !this.deferredSkillInput) {

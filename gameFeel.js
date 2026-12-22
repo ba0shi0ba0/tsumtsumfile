@@ -68,6 +68,15 @@ export function resolveFeverAnticipation(gauge, active = false) {
   return 0;
 }
 
+export function resolveResultGrade(score) {
+  const value = Math.max(0, Number(score) || 0);
+  if (value >= 10000000) return 'S+';
+  if (value >= 5000000) return 'S';
+  if (value >= 2000000) return 'A';
+  if (value >= 800000) return 'B';
+  return 'C';
+}
+
 export function resolveGameFeelQuality(profile = {}) {
   return {
     ...QUALITY_DEFAULTS,
@@ -100,6 +109,7 @@ export class GameFeelController {
     this.getExternalParticleCount = typeof options.getExternalParticleCount === 'function'
       ? options.getExternalParticleCount
       : () => 0;
+    this.onEvent = typeof options.onEvent === 'function' ? options.onEvent : null;
     this._snapshotCanvas = this._snapshotCanvas || null;
     this.reset();
   }
@@ -124,6 +134,7 @@ export class GameFeelController {
     this.combo = { life: 0, maxLife: 0, value: 0, level: 0 };
     this.skillReady = { life: 0, maxLife: 0 };
     this.skillActivate = { life: 0, maxLife: 0 };
+    this.skillCutIn = { life: 0, maxLife: 0, label: '', color: '#ffe57a' };
     this.feverStart = { life: 0, maxLife: 0 };
     this.hitStop = { life: 0, maxLife: 0, pendingCapture: false, captured: false };
     this.recentBombChainLife = 0;
@@ -210,6 +221,7 @@ export class GameFeelController {
       if (count >= 20 && !(payload.source === 'bomb' && this.recentBombChainLife > 0)) {
         this.requestHitStop(count >= 25 ? 0.035 : 0.028);
       }
+      this.onEvent?.('clear', { ...payload, count, level });
       return true;
     }
 
@@ -225,6 +237,18 @@ export class GameFeelController {
         this.recentBombChainLife = 0.3;
         this.requestHitStop(0.035);
       }
+      this.onEvent?.('bomb', { ...payload, chainLength });
+      return true;
+    }
+
+    if (type === 'bomb-cancel') {
+      const x = Number(payload.x) || 207;
+      const y = Number(payload.y) || 380;
+      this.addRing(x, y, 3, 'rgba(126,246,255,0.92)');
+      this.addRing(x, y, 2, 'rgba(255,244,148,0.88)', 0.03);
+      this.addParticles(x, y, 10, '#8ef7ff', 135);
+      this.edgeGlow = { life: 0.22, maxLife: 0.22, color: '#7ef6ff' };
+      this.onEvent?.('bomb-cancel', payload);
       return true;
     }
 
@@ -235,25 +259,36 @@ export class GameFeelController {
       this.combo = { life: level >= 5 ? 0.85 : 0.55, maxLife: level >= 5 ? 0.85 : 0.55, value, level };
       if (level >= 2) this.addRing(Number(payload.x) || 207, Number(payload.y) || 145, level, '#fff29a');
       if (level >= 4) this.edgeGlow = { life: 0.38, maxLife: 0.38, color: level >= 5 ? '#fff5a8' : '#8de8ff' };
+      this.onEvent?.('combo', { ...payload, value, level });
       return true;
     }
 
     if (type === 'skill-ready') {
       this.skillReady = { life: 0.32, maxLife: 0.32 };
+      this.onEvent?.('skill-ready', payload);
       return true;
     }
     if (type === 'skill-activate') {
       this.skillActivate = { life: 0.14, maxLife: 0.14 };
+      this.skillCutIn = {
+        life: 0.62,
+        maxLife: 0.62,
+        label: String(payload.label || 'SKILL!'),
+        color: payload.color || '#ffe57a'
+      };
+      this.onEvent?.('skill-activate', payload);
       return true;
     }
     if (type === 'fever-start') {
       this.feverStart = { life: 0.46, maxLife: 0.46 };
       this.flash = { life: 0.14, maxLife: 0.14, alpha: 0.22, color: '#fff0a0' };
       this.edgeGlow = { life: 0.5, maxLife: 0.5, color: '#ffe477' };
+      this.onEvent?.('fever-start', payload);
       return true;
     }
     if (type === 'result') {
       this.result = { elapsed: 0, stats: { ...(payload.stats || payload) }, completed: false };
+      this.onEvent?.('result', payload);
       return true;
     }
     return false;
@@ -289,7 +324,7 @@ export class GameFeelController {
     this.revision += 1;
     this.elapsed += step;
     this.chain.pulse = Math.max(0, this.chain.pulse - step);
-    for (const key of ['shake', 'flash', 'afterglow', 'edgeGlow', 'combo', 'skillReady', 'skillActivate', 'feverStart']) {
+    for (const key of ['shake', 'flash', 'afterglow', 'edgeGlow', 'combo', 'skillReady', 'skillActivate', 'skillCutIn', 'feverStart']) {
       this[key].life = Math.max(0, this[key].life - step);
     }
     this.hitStop.life = Math.max(0, this.hitStop.life - step);
@@ -370,6 +405,7 @@ export class GameFeelController {
       combo: this.combo,
       skillReady: this.skillReady,
       skillActivate: this.skillActivate,
+      skillCutIn: this.skillCutIn,
       feverStart: this.feverStart,
       shakeX: Math.sin(phase) * shakeAmount,
       shakeY: Math.cos(phase * 1.31) * shakeAmount * 0.75,

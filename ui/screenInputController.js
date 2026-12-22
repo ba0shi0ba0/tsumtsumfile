@@ -9,6 +9,7 @@ const TITLE_TSUMS_PER_PAGE = 10;
 class ScreenInputMixin {
   onPointerDown(event) {
     unlockLaserWeaveAudio(this);
+    this.gameAudio?.unlock();
     if (!this.inputEnabled) {
       return;
     }
@@ -51,6 +52,8 @@ class ScreenInputMixin {
         this.toggleCheat();
       } else if (rectContains(this.getPauseCheatSettingsRect(), pos.x, pos.y)) {
         this.requestCheatSettings();
+      } else if (rectContains(this.getPauseSfxToggleRect(), pos.x, pos.y)) {
+        this.toggleSfxMuted();
       }
       return;
     }
@@ -662,6 +665,10 @@ class ScreenInputMixin {
 
   getPauseCheatSettingsRect() {
     return { x: 216, y: 344, w: 150, h: 48 };
+  }
+
+  getPauseSfxToggleRect() {
+    return { x: 92, y: 410, w: 230, h: 48 };
   }
 
   getTitleModeRects() {

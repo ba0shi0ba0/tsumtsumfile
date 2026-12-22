@@ -462,6 +462,7 @@ export class UIRenderer {
       ctx.fillRect(0, FIELD_TOP - 10, WIDTH, FIELD_HEIGHT + 22);
     }
 
+    this.drawFeverBackdropOverlay(ctx);
     drawSkillActiveFieldBackground(ctx, this.currentActiveSkillVisualFrame);
     drawDopaBackdrop(ctx, this.game);
 
@@ -505,10 +506,19 @@ export class UIRenderer {
     const timerY = 64;
     const timerRadius = 42;
     const timerRatio = clamp(this.game.timeRemaining / this.game.gameDuration, 0, 1);
+    const urgentTimer = this.game.state === "playing" && !this.game.timeUp && !this.game.paused && this.game.timeRemaining > 0 && this.game.timeRemaining <= 10;
+    const criticalTimer = urgentTimer && this.game.timeRemaining <= 5;
+    const beat = urgentTimer ? Math.max(0, Math.sin((this.game.elapsed || 0) * (criticalTimer ? 13 : 8))) : 0;
+    const timerScale = 1 + beat * (criticalTimer ? 0.08 : 0.035);
     ctx.save();
-    ctx.shadowBlur = 14;
+    if (urgentTimer) {
+      ctx.translate(timerX, timerY);
+      ctx.scale(timerScale, timerScale);
+      ctx.translate(-timerX, -timerY);
+    }
+    ctx.shadowBlur = criticalTimer ? 18 : 14;
     ctx.shadowOffsetY = 5;
-    ctx.shadowColor = "rgba(0,74,135,0.36)";
+    ctx.shadowColor = criticalTimer ? "rgba(255,75,75,0.62)" : "rgba(0,74,135,0.36)";
     ctx.fillStyle = this.getCachedGradient(ctx, "hudTimer", (context) => {
       const timerGrad = context.createRadialGradient(timerX - 10, timerY - 12, 4, timerX, timerY, timerRadius);
       timerGrad.addColorStop(0, "#F8FFFF");
@@ -526,8 +536,8 @@ export class UIRenderer {
     ctx.beginPath();
     ctx.arc(timerX, timerY, timerRadius - 12, -Math.PI * 0.5, Math.PI * 1.5);
     ctx.stroke();
-    ctx.strokeStyle = this.game.timeRemaining <= 10 ? "#ff816e" : "#fff176";
-    ctx.shadowBlur = 5;
+    ctx.strokeStyle = this.game.timeRemaining <= 10 ? (criticalTimer ? "#ff5b5b" : "#ff816e") : "#fff176";
+    ctx.shadowBlur = criticalTimer ? 10 : 5;
     ctx.shadowColor = ctx.strokeStyle;
     ctx.beginPath();
     ctx.arc(timerX, timerY, timerRadius - 12, -Math.PI * 0.5, -Math.PI * 0.5 + Math.PI * 2 * timerRatio);
@@ -535,7 +545,7 @@ export class UIRenderer {
     ctx.shadowBlur = 2;
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
-    ctx.fillStyle = "#ffffff";
+    ctx.fillStyle = criticalTimer ? "#fff0eb" : "#ffffff";
     ctx.shadowBlur = 2;
     ctx.shadowColor = "rgba(0,0,0,0.4)";
     ctx.font = '900 31px "Trebuchet MS", sans-serif';
@@ -578,9 +588,19 @@ export class UIRenderer {
     ctx.shadowColor = "rgba(0,0,0,0.5)";
     ctx.font = '800 9px "Trebuchet MS", sans-serif';
     ctx.fillText("SCORE", scoreX + scoreW * 0.5, scoreY + 9);
-    ctx.fillStyle = "#fffce3";
+    const scorePulse = this.game.scoreHudPulse || 0;
+    ctx.save();
+    ctx.translate(scoreX + scoreW * 0.5, scoreY + 26);
+    if (scorePulse > 0.01) {
+      const sScale = 1 + scorePulse * 0.13;
+      ctx.scale(sScale, sScale);
+      ctx.shadowBlur = 10 * scorePulse;
+      ctx.shadowColor = "rgba(255,235,120,0.85)";
+    }
+    ctx.fillStyle = scorePulse > 0.25 ? "#fff8b8" : "#fffce3";
     ctx.font = '900 21px "Trebuchet MS", sans-serif';
-    ctx.fillText(formatNumber(this.game.displayedScore), scoreX + scoreW * 0.5, scoreY + 26);
+    ctx.fillText(formatNumber(this.game.displayedScore), 0, 0);
+    ctx.restore();
     ctx.restore();
 
     const coinX = 147;
@@ -612,6 +632,16 @@ export class UIRenderer {
       coinGrad.addColorStop(1, "#FFA500");
       return coinGrad;
     });
+    const coinPulse = this.game.coinHudPulse || 0;
+    ctx.save();
+    if (coinPulse > 0.01) {
+      const cScale = 1 + coinPulse * 0.18;
+      ctx.translate(COIN_HUD_ICON_CENTER.x, COIN_HUD_ICON_CENTER.y);
+      ctx.scale(cScale, cScale);
+      ctx.translate(-COIN_HUD_ICON_CENTER.x, -COIN_HUD_ICON_CENTER.y);
+      ctx.shadowBlur = 10 * coinPulse;
+      ctx.shadowColor = "rgba(255,220,80,0.85)";
+    }
     ctx.beginPath();
     ctx.arc(COIN_HUD_ICON_CENTER.x, COIN_HUD_ICON_CENTER.y, 11, 0, Math.PI * 2);
     ctx.fill();
@@ -620,10 +650,19 @@ export class UIRenderer {
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
     ctx.fillText("$", COIN_HUD_ICON_CENTER.x, COIN_HUD_ICON_CENTER.y);
-    ctx.fillStyle = "#ffffff";
+    ctx.restore();
+    ctx.save();
+    ctx.translate(coinX + 42, coinY + 14);
+    if (coinPulse > 0.01) {
+      const ctScale = 1 + coinPulse * 0.12;
+      ctx.scale(ctScale, ctScale);
+    }
+    ctx.fillStyle = coinPulse > 0.25 ? "#ffe982" : "#ffffff";
     ctx.font = '900 17px "Trebuchet MS", sans-serif';
     ctx.textAlign = "left";
-    ctx.fillText(formatNumber(this.game.getDisplayedRunCoins()), coinX + 42, coinY + 14);
+    ctx.textBaseline = "middle";
+    ctx.fillText(formatNumber(this.game.getDisplayedRunCoins()), 0, 0);
+    ctx.restore();
     ctx.restore();
 
     if (this.game.role !== "cpu") {
@@ -949,8 +988,8 @@ export class UIRenderer {
     if (!judyNickGaugeInfo) {
       this.drawCharacterBubble(ctx, this.game.myTsum, 0, 1, skillRadius * 0.64, false);
     }
-    ctx.strokeStyle = skillReady ? "rgba(255,242,120,0.72)" : "rgba(203,247,255,0.42)";
-    ctx.lineWidth = 3;
+    ctx.strokeStyle = skillReady ? "rgba(255,242,120,0.88)" : "rgba(203,247,255,0.42)";
+    ctx.lineWidth = skillReady ? 3.6 : 3;
     ctx.beginPath();
     ctx.arc(0, 0, skillRadius, 0, Math.PI * 2);
     ctx.stroke();
@@ -960,6 +999,18 @@ export class UIRenderer {
     ctx.beginPath();
     ctx.arc(0, 0, skillRadius - 5, 0, Math.PI * 2);
     ctx.stroke();
+    if (skillReady && this.profile().drawTransientEffects !== false) {
+      const auraPulse = 0.5 + 0.5 * Math.sin((this.game.elapsed || 0) * 8);
+      ctx.save();
+      ctx.rotate((this.game.elapsed || 0) * 1.4);
+      ctx.setLineDash([8, 6]);
+      ctx.lineWidth = 2.4;
+      ctx.strokeStyle = `rgba(255,240,120,${(0.45 + auraPulse * 0.4).toFixed(3)})`;
+      ctx.beginPath();
+      ctx.arc(0, 0, skillRadius + 5 + auraPulse * 2.5, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    }
     ctx.restore();
 
     ctx.save();
@@ -972,6 +1023,19 @@ export class UIRenderer {
       ctx.fillStyle = "#fff3dc";
       ctx.font = '700 9px "Trebuchet MS", sans-serif';
       ctx.fillText(`LINK ${this.game.namineSkillTimer.toFixed(1)}s`, skillCenterX, skillCenterY - skillRadius - 10);
+    } else if (skillReady && this.profile().drawTransientEffects !== false) {
+      const bob = Math.sin((this.game.elapsed || 0) * 9) * 2;
+      const bx = skillCenterX;
+      const by = skillCenterY - skillRadius - 12 + bob;
+      ctx.fillStyle = "rgba(26, 20, 52, 0.86)";
+      ctx.strokeStyle = "#ffe57a";
+      ctx.lineWidth = 1.6;
+      makeRoundedRectPath(ctx, bx - 27, by - 9, 54, 18, 9);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = "#fff4a8";
+      ctx.font = '800 10px "Trebuchet MS", sans-serif';
+      ctx.fillText("READY!", bx, by + 0.5);
     }
     ctx.restore();
 
@@ -1162,15 +1226,18 @@ export class UIRenderer {
   }
 
   drawComboDisplay(ctx) {
-    if (this.game.comboSystem.combo <= 0) {
+    const comboCount = this.game.comboSystem.combo;
+    if (comboCount <= 0) {
       return;
     }
-    const window = this.game.comboSystem.comboWindowFor(this.game.comboSystem.combo);
+    const window = this.game.comboSystem.comboWindowFor(comboCount);
     const timerRatio = window > 0 ? clamp(this.game.comboSystem.timer / window, 0, 1) : 1;
-    const alpha = this.game.activeItems.combo || this.game.feverSystem.active ? 1 : 0.35 + timerRatio * 0.65;
+    const isProtected = !!(this.game.activeItems.combo || this.game.feverSystem.active);
+    const alpha = isProtected ? 1 : 0.35 + timerRatio * 0.65;
     const feelCombo = this.game.gameFeel?.combo;
     const milestoneRatio = feelCombo?.maxLife > 0 ? feelCombo.life / feelCombo.maxLife : 0;
     const milestoneLevel = milestoneRatio > 0 ? feelCombo.level : 0;
+    const heatTier = comboCount >= 100 ? 4 : comboCount >= 50 ? 3 : comboCount >= 30 ? 2 : comboCount >= 20 ? 1 : 0;
     const photonActive = !!getLaserWeaveSession(this.game);
     const scale = photonActive ? 1 : 1 + this.game.comboSystem.pulse * 0.14 + Math.sin(milestoneRatio * Math.PI) * (milestoneLevel >= 5 ? 0.3 : milestoneLevel * 0.035);
 
@@ -1184,17 +1251,40 @@ export class UIRenderer {
     ctx.lineWidth = 4;
     ctx.strokeStyle = "rgba(0,0,0,0.82)";
     const milestoneColors = ["#ffffff", "#fff2a0", "#ffe06e", "#ffbd72", "#8de8ff", "#fff6bd"];
-    ctx.fillStyle = milestoneColors[milestoneLevel];
-    if (milestoneLevel > 0 && !photonActive) {
-      ctx.shadowBlur = 10 + milestoneLevel * 3;
-      ctx.shadowColor = milestoneColors[milestoneLevel];
+    const heatColors = ["#ffffff", "#fff2a0", "#ffd56b", "#8de8ff", "#fff6bd"];
+    ctx.fillStyle = milestoneLevel > 0 ? milestoneColors[milestoneLevel] : heatColors[heatTier];
+    if ((milestoneLevel > 0 || heatTier > 0) && !photonActive) {
+      ctx.shadowBlur = 8 + Math.max(milestoneLevel, heatTier) * 3;
+      ctx.shadowColor = ctx.fillStyle;
     }
     ctx.font = `900 ${photonActive ? 18 : milestoneLevel >= 5 ? 42 : 32}px "Trebuchet MS", sans-serif`;
     const text = milestoneLevel >= 5
-      ? `${this.game.comboSystem.combo} COMBO!`
-      : `COMBO x${this.game.comboSystem.combo}`;
+      ? `${comboCount} COMBO!`
+      : `COMBO x${comboCount}`;
     ctx.strokeText(text, 0, 0);
     ctx.fillText(text, 0, 0);
+    if (!photonActive) {
+      const barW = 92;
+      const barH = 4;
+      ctx.shadowBlur = 0;
+      ctx.fillStyle = "rgba(0,0,0,0.42)";
+      makeRoundedRectPath(ctx, -barW * 0.5, 20, barW, barH, 2);
+      ctx.fill();
+      const fillW = barW * (isProtected ? 1 : timerRatio);
+      if (fillW > 0.5) {
+        ctx.fillStyle = isProtected ? "#ffe678" : (timerRatio < 0.3 ? "#ff7e6e" : "#7cf2ff");
+        makeRoundedRectPath(ctx, -barW * 0.5, 20, fillW, barH, 2);
+        ctx.fill();
+      }
+      if (heatTier > 0) {
+        const tags = ["", "HOT!", "SUPER!", "AMAZING!", "LEGEND!"];
+        ctx.font = '800 10px "Trebuchet MS", sans-serif';
+        ctx.lineWidth = 2.5;
+        ctx.fillStyle = heatColors[heatTier];
+        ctx.strokeText(tags[heatTier], 0, -21);
+        ctx.fillText(tags[heatTier], 0, -21);
+      }
+    }
     ctx.restore();
   }
 
@@ -1916,6 +2006,8 @@ export class UIRenderer {
       this.drawFloatingTexts(ctx);
     }
     this.drawFeverBanner(ctx);
+    this.drawSkillActivateCutIn(ctx);
+    this.drawLastSecondsTension(ctx);
     this.drawCenterMessages(ctx);
     if (this.game.dopaVisual) drawDopaForeground(ctx, this.game, { resultOnly: true });
     this.drawCoingainLotteryOverlay(ctx);
@@ -1933,8 +2025,92 @@ export class UIRenderer {
     this.drawGameOverOverlay(ctx);
   }
 
+  drawFeverBackdropOverlay(ctx) {
+    if (!this.game.feverSystem?.active) return;
+    const profile = this.profile();
+    if (!profile.drawDecorations) return;
+    const t = this.game.elapsed || 0;
+    const scale = profile.gameFeelScale ?? 1;
+    if (scale <= 0) return;
+    ctx.save();
+    const glow = ctx.createRadialGradient(FIELD_CENTER_X, FIELD_TOP + FIELD_HEIGHT * 0.45, 24, FIELD_CENTER_X, FIELD_TOP + FIELD_HEIGHT * 0.45, 250);
+    glow.addColorStop(0, `rgba(255, 232, 118, ${(0.14 * scale).toFixed(3)})`);
+    glow.addColorStop(0.55, `rgba(98, 224, 255, ${(0.08 * scale).toFixed(3)})`);
+    glow.addColorStop(1, "rgba(15, 32, 84, 0)");
+    ctx.fillStyle = glow;
+    ctx.fillRect(0, FIELD_TOP, WIDTH, FIELD_HEIGHT);
+    // Deterministic rising fever sparkles behind Tsums
+    for (let i = 0; i < 12; i += 1) {
+      const speed = 28 + (i % 4) * 14;
+      const px = ((i * 73 + Math.sin(t * 1.3 + i) * 26) % (WIDTH - 40)) + 20;
+      const py = FIELD_BOTTOM - (((t * speed + i * 57) % (FIELD_HEIGHT + 24)) - 12);
+      const r = 3 + (i % 3) * 2.2;
+      const alpha = (0.14 + 0.12 * Math.sin(t * 4 + i)) * scale;
+      ctx.fillStyle = i % 2 === 0 ? `rgba(255, 240, 140, ${alpha.toFixed(3)})` : `rgba(130, 245, 255, ${alpha.toFixed(3)})`;
+      ctx.beginPath();
+      ctx.arc(px, py, r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  drawSkillActivateCutIn(ctx) {
+    if (this.game.skillVisualsEnabled === false) return;
+    const profile = this.profile();
+    if (!profile.drawTransientEffects || profile.skillVisualDetail === "minimal") return;
+    const cutIn = this.game.gameFeel?.skillCutIn;
+    if (!cutIn || cutIn.life <= 0 || cutIn.maxLife <= 0) return;
+    const elapsed = cutIn.maxLife - cutIn.life;
+    const ratio = clamp(cutIn.life / cutIn.maxLife, 0, 1);
+    const slideIn = easeOutCubic(clamp(elapsed / 0.14, 0, 1));
+    const fadeOut = clamp(ratio / 0.28, 0, 1);
+    const bandY = 236;
+    const bandH = 52;
+    const offsetX = (1 - slideIn) * -WIDTH * 0.55;
+    ctx.save();
+    ctx.globalAlpha = fadeOut * 0.92 * (profile.gameFeelScale ?? 1);
+    ctx.translate(offsetX, 0);
+    const grad = ctx.createLinearGradient(0, bandY, WIDTH, bandY + bandH);
+    grad.addColorStop(0, "rgba(12, 24, 64, 0.92)");
+    grad.addColorStop(0.5, "rgba(34, 62, 138, 0.88)");
+    grad.addColorStop(1, "rgba(12, 24, 64, 0.2)");
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, bandY, WIDTH, bandH);
+    ctx.fillStyle = cutIn.color || "#ffe57a";
+    ctx.fillRect(0, bandY, WIDTH, 3);
+    ctx.fillRect(0, bandY + bandH - 3, WIDTH, 3);
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.font = '800 11px "Trebuchet MS", sans-serif';
+    ctx.fillStyle = "#fff4b0";
+    ctx.fillText("SKILL ACTIVATE!", WIDTH * 0.5, bandY + 15);
+    ctx.font = '900 20px "Trebuchet MS", sans-serif';
+    ctx.fillStyle = "#ffffff";
+    ctx.shadowBlur = 10;
+    ctx.shadowColor = cutIn.color || "#ffe57a";
+    ctx.fillText(cutIn.label || "SKILL!", WIDTH * 0.5, bandY + 35);
+    ctx.restore();
+  }
+
+  drawLastSecondsTension(ctx) {
+    if (this.game.state !== "playing" || this.game.timeUp || this.game.paused) return;
+    const remaining = this.game.timeRemaining;
+    if (remaining <= 0 || remaining > 10) return;
+    const profile = this.profile();
+    if (!profile.drawTransientEffects) return;
+    const critical = remaining <= 5;
+    const pulse = 0.5 + 0.5 * Math.sin((this.game.elapsed || 0) * (critical ? 12 : 6));
+    const alpha = (critical ? 0.14 + pulse * 0.16 : 0.06 + pulse * 0.07) * (profile.gameFeelScale ?? 1);
+    ctx.save();
+    ctx.strokeStyle = critical ? `rgba(255, 72, 72, ${alpha.toFixed(3)})` : `rgba(255, 148, 86, ${alpha.toFixed(3)})`;
+    ctx.lineWidth = critical ? 12 : 8;
+    ctx.strokeRect(4, FIELD_TOP + 2, WIDTH - 8, FIELD_HEIGHT - 4);
+    ctx.restore();
+  }
+
   drawActiveFeverFrame(ctx) {
-    if (!this.game.feverSystem?.active || !this.currentActiveSkillVisualFrame) return;
+    if (!this.game.feverSystem?.active) return;
+    if (!this.currentActiveSkillVisualFrame && !this.profile().drawDecorations) return;
     const shift = (this.game.elapsed * 120) % 360;
     const gradient = ctx.createLinearGradient(0, FIELD_TOP, WIDTH, FIELD_TOP);
     gradient.addColorStop(0, `hsl(${shift}, 100%, 72%)`);
@@ -1942,7 +2118,8 @@ export class UIRenderer {
     gradient.addColorStop(1, `hsl(${(shift + 180) % 360}, 100%, 72%)`);
     ctx.save();
     ctx.lineCap = "round";
-    ctx.lineWidth = 9;
+    ctx.lineWidth = this.currentActiveSkillVisualFrame ? 9 : 5;
+    ctx.globalAlpha = this.currentActiveSkillVisualFrame ? 1 : 0.65;
     ctx.strokeStyle = gradient;
     ctx.shadowBlur = 14;
     ctx.shadowColor = "rgba(255,235,120,0.58)";
@@ -2169,6 +2346,13 @@ export class UIRenderer {
       size: 13,
       disabled: !cheatEnabled
     });
+    const sfxMuted = this.game.gameAudio?.isMuted?.() === true;
+    this.drawButton(ctx, this.game.getPauseSfxToggleRect(), `効果音 ${sfxMuted ? "OFF" : "ON"}`, {
+      fill: sfxMuted ? "#4c5f76" : "#1b87d6",
+      glow: sfxMuted ? "#71849a" : "#85e0ff",
+      subtitle: "タップ / Mキーで切替",
+      size: 14
+    });
   }
 
   drawGameBoard(ctx) {
@@ -2213,8 +2397,14 @@ export class UIRenderer {
     }
 
     const anticipation = this.game.gameFeel?.chain?.level || 0;
+    const visualCount = this.game.gameFeel?.chain?.count || this.game.chain.length;
+    const bombThreshold = this.game.activeItems?.plusBomb ? 6 : 7;
+    const bombReady = visualCount >= bombThreshold;
     const profile = this.profile();
     const chainColors = ["#ffffff", "#fff5aa", "#ffe36f", "#ffbd66", "#ff8d78"];
+    const activeColor = bombReady ? (anticipation >= 3 ? chainColors[anticipation] : "#ffe775") : chainColors[anticipation];
+    const pulseWave = 0.5 + 0.5 * Math.sin((this.game.elapsed || 0) * 18);
+
     ctx.save();
     ctx.lineCap = "round";
     ctx.lineJoin = "round";
@@ -2225,27 +2415,53 @@ export class UIRenderer {
         ctx.lineTo(this.game.chain[i].x, this.game.chain[i].y);
       }
       if (profile.useRichSurfaces) {
-        ctx.strokeStyle = anticipation > 0 ? `rgba(255,235,120,${0.28 + anticipation * 0.08})` : "rgba(255,255,200,0.3)";
-        ctx.lineWidth = 14 + anticipation * 2;
-        ctx.shadowBlur = profile.drawBodyShadows ? 12 + anticipation * 4 : 0;
-        ctx.shadowColor = chainColors[anticipation];
+        ctx.strokeStyle = bombReady
+          ? `rgba(255,230,105,${0.36 + pulseWave * 0.14})`
+          : (anticipation > 0 ? `rgba(255,235,120,${0.28 + anticipation * 0.08})` : "rgba(255,255,200,0.3)");
+        ctx.lineWidth = 14 + anticipation * 2 + (bombReady ? 3 + pulseWave * 2 : 0);
+        ctx.shadowBlur = profile.drawBodyShadows ? 12 + anticipation * 4 + (bombReady ? 6 : 0) : 0;
+        ctx.shadowColor = activeColor;
         ctx.stroke();
       }
 
       ctx.shadowBlur = 0;
-      ctx.strokeStyle = chainColors[anticipation];
-      ctx.lineWidth = 6 + anticipation * 0.75;
+      ctx.strokeStyle = activeColor;
+      ctx.lineWidth = 6 + anticipation * 0.75 + (bombReady ? 1 : 0);
       ctx.stroke();
     }
 
     ctx.shadowBlur = profile.drawBodyShadows ? 10 + anticipation * 3 : 0;
-    ctx.shadowColor = "rgba(255,255,255,0.95)";
-    ctx.strokeStyle = chainColors[anticipation];
+    ctx.shadowColor = bombReady ? "rgba(255,235,120,0.98)" : "rgba(255,255,255,0.95)";
+    ctx.strokeStyle = activeColor;
     ctx.lineWidth = 3 + anticipation * 0.35;
     for (const tsum of this.game.chain) {
       ctx.beginPath();
-      ctx.arc(tsum.x, tsum.y, tsum.radius + 4, 0, Math.PI * 2);
+      ctx.arc(tsum.x, tsum.y, tsum.radius + 4 + (bombReady ? pulseWave * 1.5 : 0), 0, Math.PI * 2);
       ctx.stroke();
+    }
+
+    if (bombReady && profile.drawTransientEffects !== false) {
+      const tip = this.game.chain[this.game.chain.length - 1];
+      const badgeX = Math.max(46, Math.min(368, tip.x));
+      const badgeY = Math.max(106, tip.y - tip.radius - 22 - pulseWave * 2);
+      ctx.shadowBlur = profile.drawBodyShadows ? 10 : 0;
+      ctx.shadowColor = "rgba(255,220,80,0.85)";
+      ctx.fillStyle = "rgba(25, 20, 48, 0.88)";
+      ctx.strokeStyle = "#ffe57a";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.roundRect?.(badgeX - 34, badgeY - 12, 68, 24, 12);
+      if (!ctx.roundRect) {
+        ctx.rect(badgeX - 34, badgeY - 12, 68, 24);
+      }
+      ctx.fill();
+      ctx.stroke();
+      ctx.shadowBlur = 0;
+      ctx.fillStyle = "#fff4a8";
+      ctx.font = '800 11px "Trebuchet MS", sans-serif';
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText("BOMB!", badgeX, badgeY + 0.5);
     }
     ctx.restore();
   }
@@ -2618,12 +2834,61 @@ export class UIRenderer {
     ctx.restore();
 
     this.drawGlassPanel(ctx, 38, 110, 338, 134, 26, 0.52);
+    const isNewRecord = !!this.game.resultStats.isNewRecord;
+    const grade = this.game.resultStats.grade || "";
+    const celebElapsed = resultPresentation.elapsed ?? 1;
+    if (isNewRecord && celebElapsed >= 0.72 && this.profile().drawTransientEffects !== false) {
+      ctx.save();
+      const confettiT = celebElapsed - 0.72;
+      const palette = ["#ffe57a", "#7ef6ff", "#ff9bb8", "#a8ff9e"];
+      for (let i = 0; i < 14; i += 1) {
+        const cx = 56 + ((i * 23 + Math.sin(confettiT * 3 + i) * 14) % 302);
+        const cy = 118 + ((confettiT * (48 + (i % 4) * 16) + i * 19) % 118);
+        ctx.fillStyle = palette[i % palette.length];
+        ctx.globalAlpha = 0.75;
+        ctx.fillRect(cx, cy, 5, 3);
+      }
+      ctx.restore();
+    }
     ctx.save();
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
     ctx.fillStyle = "#fff4c9";
     ctx.font = '700 14px "Trebuchet MS", sans-serif';
     ctx.fillText("FINAL SCORE", WIDTH * 0.5, 138);
+    if (isNewRecord && celebElapsed >= 0.72) {
+      ctx.save();
+      const nrPulse = 1 + Math.sin((this.game.elapsed || 0) * 8) * 0.05;
+      ctx.translate(WIDTH * 0.5 + 102, 136);
+      ctx.scale(nrPulse, nrPulse);
+      ctx.fillStyle = "#ff5d7a";
+      ctx.strokeStyle = "#fff3a8";
+      ctx.lineWidth = 1.6;
+      makeRoundedRectPath(ctx, -48, -11, 96, 22, 11);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = "#ffffff";
+      ctx.font = '800 10px "Trebuchet MS", sans-serif';
+      ctx.fillText("NEW RECORD!", 0, 0.5);
+      ctx.restore();
+    }
+    if (grade && celebElapsed >= 0.72) {
+      ctx.save();
+      const gradeColors = { "S+": "#fff27a", S: "#ffd86b", A: "#7ef6ff", B: "#a8ffbe", C: "#dce6f5" };
+      const gColor = gradeColors[grade] || "#ffffff";
+      ctx.translate(72, 142);
+      ctx.fillStyle = "rgba(15, 25, 56, 0.84)";
+      ctx.strokeStyle = gColor;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(0, 0, 18, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = gColor;
+      ctx.font = '900 15px "Trebuchet MS", sans-serif';
+      ctx.fillText(grade, 0, 1);
+      ctx.restore();
+    }
     ctx.translate(WIDTH * 0.5, 186);
     ctx.scale(resultPresentation.scoreScale, resultPresentation.scoreScale);
     if (resultPresentation.scoreScale > 1) {
