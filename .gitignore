@@ -3,3 +3,4 @@ tsumtsumfile/
 node_modules/
 .pnpm-store/
 .worktrees/
+artifacts/

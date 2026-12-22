@@ -16,6 +16,7 @@
     "test:evolution:browser": "node scripts/test-evolution-browser.mjs",
     "benchmark:evolution": "node scripts/benchmark-evolution.mjs",
     "test:paper-fold": "node --test tsums/paperFold/skill.test.mjs",
-    "test:paper-fold:browser": "node scripts/test-paper-fold-browser.mjs"
+    "test:paper-fold:browser": "node scripts/test-paper-fold-browser.mjs",
+    "qa:browser": "node scripts/qa-browser.mjs"
   }
 }
