@@ -212,7 +212,7 @@ import { installAiAutoPlayMethods } from './ai/aiAutoPlayController.js';
 import { installScreenInputMethods } from './ui/screenInputController.js';
 import { installRunLifecycleMethods } from './engine/runLifecycle.js';
 
-const TITLE_TSUMS_PER_PAGE = 10;
+const TITLE_TSUMS_PER_PAGE = 8;
 const CHAIN_INPUT_MARGIN = 4;
 const CHAIN_CONNECT_MARGIN = 4;
 class Game {

@@ -4,7 +4,7 @@ import { CHAIN_INPUT_TUNING, collectSegmentCandidates } from '../chainInput.js';
 import { isLaserWeaveHeld, unlockLaserWeaveAudio } from '../laserWeave.js';
 import { ADVANCED_SETTINGS_RECTS, DEBUG_ENTRIES, orderDebugEntries } from '../advancedSettings.js';
 
-const TITLE_TSUMS_PER_PAGE = 10;
+const TITLE_TSUMS_PER_PAGE = 8;
 
 class ScreenInputMixin {
   onPointerDown(event) {
@@ -420,22 +420,6 @@ class ScreenInputMixin {
       this.battleController?.setMode("battle");
       return;
     }
-    if (rectContains(this.getTitleSkillVisualToggleRect(), pos.x, pos.y)) {
-      this.toggleSkillVisuals();
-      return;
-    }
-    if (rectContains(this.getTitleRenderQualityRect(), pos.x, pos.y)) {
-      this.cycleRenderQualityMode();
-      return;
-    }
-    if (rectContains(this.getTitleCheatToggleRect(), pos.x, pos.y)) {
-      this.toggleCheat();
-      return;
-    }
-    if (rectContains(this.getTitleCheatSettingsRect(), pos.x, pos.y)) {
-      this.requestCheatSettings();
-      return;
-    }
     const selectable = this.getTitleCharacterPageTypes();
     const charRects = this.getTitleCharacterRects();
     for (let i = 0; i < charRects.length; i += 1) {
@@ -549,14 +533,14 @@ class ScreenInputMixin {
 
   getTitleCharacterRects() {
     const count = this.getTitleCharacterPageTypes().length;
-    const cols = 5;
-    const w = 62;
-    const h = 62;
-    const gapX = 5;
-    const gapY = 8;
+    const cols = 4;
+    const w = 72;
+    const h = 112;
+    const gapX = 8;
+    const gapY = 12;
     const totalWidth = cols * w + Math.max(0, cols - 1) * gapX;
     const startX = (WIDTH - totalWidth) * 0.5;
-    const startY = 228;
+    const startY = 318;
     return Array.from({ length: count }, (_, i) => ({
       x: startX + (i % cols) * (w + gapX),
       y: startY + Math.floor(i / cols) * (h + gapY),
@@ -585,6 +569,18 @@ class ScreenInputMixin {
         this.advancedSettingsSection = section;
         return;
       }
+    }
+    if (this.advancedSettingsSection === "game") {
+      if (hit(ADVANCED_SETTINGS_RECTS.skillVisuals)) {
+        this.toggleSkillVisuals();
+      } else if (hit(ADVANCED_SETTINGS_RECTS.sfxToggle)) {
+        this.toggleSfxMute?.();
+      } else if (hit(ADVANCED_SETTINGS_RECTS.cheatToggle)) {
+        this.toggleCheat();
+      } else if (hit(ADVANCED_SETTINGS_RECTS.cheatSettings)) {
+        this.requestCheatSettings();
+      }
+      return;
     }
     if (this.advancedSettingsSection === "display") {
       if (hit(ADVANCED_SETTINGS_RECTS.renderQuality)) this.cycleRenderQualityMode();
@@ -618,8 +614,8 @@ class ScreenInputMixin {
 
   getTitlePageButtonRects() {
     return {
-      previous: { x: 5, y: 256, w: 31, h: 76 },
-      next: { x: WIDTH - 36, y: 256, w: 31, h: 76 }
+      previous: { x: 20, y: 376, w: 26, h: 120 },
+      next: { x: WIDTH - 46, y: 376, w: 26, h: 120 }
     };
   }
 
@@ -630,13 +626,13 @@ class ScreenInputMixin {
 
   getLevelButtonRects() {
     return {
-      minus: { x: 48, y: 374, w: 52, h: 42 },
-      plus: { x: WIDTH - 100, y: 374, w: 52, h: 42 }
+      minus: { x: 44, y: 216, w: 50, h: 34 },
+      plus: { x: 320, y: 216, w: 50, h: 34 }
     };
   }
 
   getTitlePlayRect() {
-    return { x: 93, y: 644, w: 228, h: 64 };
+    return { x: 118, y: 632, w: 178, h: 64 };
   }
 
   getTitleSkillVisualToggleRect() {
@@ -673,8 +669,8 @@ class ScreenInputMixin {
 
   getTitleModeRects() {
     return {
-      solo: { x: 48, y: 478, w: 150, h: 34 },
-      battle: { x: 216, y: 478, w: 150, h: 34 }
+      solo: { x: 14, y: 634, w: 96, h: 28 },
+      battle: { x: 14, y: 666, w: 96, h: 28 }
     };
   }
 

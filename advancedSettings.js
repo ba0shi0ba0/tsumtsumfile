@@ -12,11 +12,15 @@ export const DEBUG_ENTRIES = Object.freeze([
 ]);
 
 export const ADVANCED_SETTINGS_RECTS = Object.freeze({
-  entry: { x: 326, y: 650, w: 78, h: 52 },
+  entry: { x: 304, y: 634, w: 96, h: 60 },
   close: { x: 331, y: 109, w: 55, h: 50 },
   game: { x: 32, y: 173, w: 109, h: 52 },
   display: { x: 152, y: 173, w: 109, h: 52 },
   developer: { x: 272, y: 173, w: 109, h: 52 },
+  skillVisuals: { x: 53, y: 285, w: 308, h: 48 },
+  sfxToggle: { x: 53, y: 345, w: 308, h: 48 },
+  cheatToggle: { x: 53, y: 405, w: 148, h: 48 },
+  cheatSettings: { x: 213, y: 405, w: 148, h: 48 },
   renderQuality: { x: 53, y: 285, w: 308, h: 50 },
   telemetry: { x: 53, y: 349, w: 145, h: 50 },
   overlay: { x: 215, y: 349, w: 145, h: 50 },

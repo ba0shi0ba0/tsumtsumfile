@@ -127,10 +127,10 @@ export class UIRenderer {
     ctx.textAlign = "right";
     ctx.textBaseline = "bottom";
     ctx.font = '700 9px "Trebuchet MS", sans-serif';
-    ctx.fillStyle = "rgba(255,255,255,0.9)";
+    ctx.fillStyle = "rgba(255,255,255,0.88)";
     ctx.shadowColor = "rgba(0,24,54,0.75)";
     ctx.shadowBlur = 2;
-    ctx.fillText(`v${APP_VERSION}`, WIDTH - (isSelectionScreen ? 23 : 7), isSelectionScreen ? 54 : 139);
+    ctx.fillText(`v${APP_VERSION}`, WIDTH - (isSelectionScreen ? 20 : 7), isSelectionScreen ? 64 : 139);
     ctx.restore();
   }
 
@@ -186,11 +186,11 @@ export class UIRenderer {
       return;
     }
     const g = ctx.createLinearGradient(0, 0, 0, HEIGHT);
-    g.addColorStop(0, "#6DEAF5");
-    g.addColorStop(0.16, "#27C7DE");
-    g.addColorStop(0.48, "#079FC8");
-    g.addColorStop(0.78, "#078CB9");
-    g.addColorStop(1, "#056A9E");
+    g.addColorStop(0, "#7EF2FF");
+    g.addColorStop(0.16, "#35D4EE");
+    g.addColorStop(0.48, "#13B2DC");
+    g.addColorStop(0.78, "#0B93C5");
+    g.addColorStop(1, "#0774AE");
     ctx.fillStyle = g;
     ctx.fillRect(0, 0, WIDTH, HEIGHT);
 
@@ -257,20 +257,25 @@ export class UIRenderer {
     ctx.save();
     ctx.textAlign = "center";
     ctx.textBaseline = "alphabetic";
-    ctx.font = '900 22px "Trebuchet MS", sans-serif';
+    ctx.font = '900 20px "Trebuchet MS", sans-serif';
     ctx.lineJoin = "round";
-    ctx.lineWidth = 3;
+    ctx.lineWidth = 3.5;
+    ctx.shadowBlur = 4;
+    ctx.shadowOffsetY = 2;
+    ctx.shadowColor = "rgba(0,42,92,0.42)";
     ctx.strokeStyle = "#ffffff";
-    const grad = ctx.createLinearGradient(WIDTH * 0.5 - 56, 0, WIDTH * 0.5 + 56, 0);
+    const grad = ctx.createLinearGradient(WIDTH * 0.5 - 52, 0, WIDTH * 0.5 + 52, 0);
     grad.addColorStop(0, "#ff5b5b");
     grad.addColorStop(0.2, "#ff9f47");
     grad.addColorStop(0.4, "#ffe95f");
     grad.addColorStop(0.6, "#7df07d");
     grad.addColorStop(0.8, "#6ab9ff");
     grad.addColorStop(1, "#af73ff");
-    ctx.strokeText("TsumTsum", WIDTH * 0.5, HEIGHT - 12);
+    ctx.strokeText("TsumTsum", WIDTH * 0.5, HEIGHT - 10);
+    ctx.shadowBlur = 0;
+    ctx.shadowOffsetY = 0;
     ctx.fillStyle = grad;
-    ctx.fillText("TsumTsum", WIDTH * 0.5, HEIGHT - 12);
+    ctx.fillText("TsumTsum", WIDTH * 0.5, HEIGHT - 10);
     ctx.restore();
   }
 
@@ -531,7 +536,23 @@ export class UIRenderer {
     ctx.arc(timerX, timerY, timerRadius, 0, Math.PI * 2);
     ctx.fill();
     ctx.shadowBlur = 0;
+    ctx.lineWidth = 2.6;
+    ctx.strokeStyle = "rgba(220,253,255,0.72)";
+    ctx.stroke();
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(timerX, timerY, timerRadius - 3, 0, Math.PI * 2);
+    ctx.clip();
+    const timerSheen = ctx.createLinearGradient(timerX, timerY - timerRadius, timerX, timerY);
+    timerSheen.addColorStop(0, "rgba(255,255,255,0.42)");
+    timerSheen.addColorStop(1, "rgba(255,255,255,0)");
+    ctx.fillStyle = timerSheen;
+    ctx.beginPath();
+    ctx.ellipse(timerX, timerY - timerRadius * 0.42, timerRadius * 0.72, timerRadius * 0.36, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
     ctx.lineWidth = 7;
+    ctx.lineCap = "round";
     ctx.strokeStyle = "rgba(255,255,255,0.24)";
     ctx.beginPath();
     ctx.arc(timerX, timerY, timerRadius - 12, -Math.PI * 0.5, Math.PI * 1.5);
@@ -572,15 +593,16 @@ export class UIRenderer {
     });
     ctx.fill();
     ctx.shadowBlur = 0;
-    ctx.lineWidth = 2;
-    ctx.strokeStyle = "rgba(220,252,255,0.36)";
+    ctx.save();
+    makeRoundedRectPath(ctx, scoreX + 2, scoreY + 2, scoreW - 4, scoreH * 0.46, scoreH * 0.35);
+    ctx.fillStyle = "rgba(255,255,255,0.16)";
+    ctx.fill();
+    ctx.restore();
+    ctx.lineWidth = 2.2;
+    ctx.strokeStyle = "rgba(195,248,255,0.58)";
     makeRoundedRectPath(ctx, scoreX, scoreY, scoreW, scoreH, scoreH * 0.5);
     ctx.stroke();
-    this.drawStitchedRoundedRect(ctx, scoreX + 5, scoreY + 4, scoreW - 10, scoreH - 8, (scoreH - 8) * 0.5, 0.5);
-    ctx.strokeStyle = "rgba(0,42,103,0.24)";
-    ctx.lineWidth = 1;
-    makeRoundedRectPath(ctx, scoreX + 2, scoreY + scoreH - 8, scoreW - 4, 5, 3);
-    ctx.stroke();
+    this.drawStitchedRoundedRect(ctx, scoreX + 5, scoreY + 4, scoreW - 10, scoreH - 8, (scoreH - 8) * 0.5, 0.52);
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
     ctx.fillStyle = "rgba(255,255,255,0.88)";
@@ -621,15 +643,21 @@ export class UIRenderer {
     });
     ctx.fill();
     ctx.shadowBlur = 0;
-    ctx.strokeStyle = "rgba(204,252,255,0.3)";
-    ctx.lineWidth = 1;
+    ctx.save();
+    makeRoundedRectPath(ctx, coinX + 2, coinY + 1.5, coinW - 4, coinH * 0.44, coinH * 0.34);
+    ctx.fillStyle = "rgba(255,255,255,0.16)";
+    ctx.fill();
+    ctx.restore();
+    ctx.strokeStyle = "rgba(186,248,255,0.52)";
+    ctx.lineWidth = 1.6;
+    makeRoundedRectPath(ctx, coinX, coinY, coinW, coinH, coinH * 0.5);
     ctx.stroke();
-    this.drawStitchedRoundedRect(ctx, coinX + 4, coinY + 3, coinW - 8, coinH - 6, (coinH - 6) * 0.5, 0.38);
+    this.drawStitchedRoundedRect(ctx, coinX + 4, coinY + 3, coinW - 8, coinH - 6, (coinH - 6) * 0.5, 0.42);
     ctx.fillStyle = this.getCachedGradient(ctx, "hudCoinIcon", (context) => {
-      const coinGrad = context.createRadialGradient(COIN_HUD_ICON_CENTER.x, COIN_HUD_ICON_CENTER.y, 2, COIN_HUD_ICON_CENTER.x, COIN_HUD_ICON_CENTER.y, 11);
-      coinGrad.addColorStop(0, "#fff4a8");
+      const coinGrad = context.createRadialGradient(COIN_HUD_ICON_CENTER.x - 3, COIN_HUD_ICON_CENTER.y - 3, 2, COIN_HUD_ICON_CENTER.x, COIN_HUD_ICON_CENTER.y, 11);
+      coinGrad.addColorStop(0, "#fff7be");
       coinGrad.addColorStop(0.55, "#FFD700");
-      coinGrad.addColorStop(1, "#FFA500");
+      coinGrad.addColorStop(1, "#E88C00");
       return coinGrad;
     });
     const coinPulse = this.game.coinHudPulse || 0;
@@ -645,11 +673,16 @@ export class UIRenderer {
     ctx.beginPath();
     ctx.arc(COIN_HUD_ICON_CENTER.x, COIN_HUD_ICON_CENTER.y, 11, 0, Math.PI * 2);
     ctx.fill();
-    ctx.fillStyle = "rgba(255,255,255,0.9)";
-    ctx.font = '700 11px "Trebuchet MS", sans-serif';
+    ctx.strokeStyle = "rgba(255,248,195,0.85)";
+    ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    ctx.arc(COIN_HUD_ICON_CENTER.x, COIN_HUD_ICON_CENTER.y, 8.6, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.fillStyle = "#7d4300";
+    ctx.font = '900 11px "Trebuchet MS", sans-serif';
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
-    ctx.fillText("$", COIN_HUD_ICON_CENTER.x, COIN_HUD_ICON_CENTER.y);
+    ctx.fillText("$", COIN_HUD_ICON_CENTER.x, COIN_HUD_ICON_CENTER.y + 0.5);
     ctx.restore();
     ctx.save();
     ctx.translate(coinX + 42, coinY + 14);
@@ -929,20 +962,25 @@ export class UIRenderer {
     const skillPop = 1 + Math.sin(Math.max(readyRatio, activateRatio) * Math.PI) * (readyRatio > 0 ? 0.12 : 0.07);
 
     ctx.save();
-    const trayGrad = ctx.createLinearGradient(0, 592, 0, HEIGHT);
-    trayGrad.addColorStop(0, "rgba(255,255,255,0)");
-    trayGrad.addColorStop(0.25, "rgba(111,244,255,0.1)");
-    trayGrad.addColorStop(0.56, "rgba(0,128,188,0.26)");
-    trayGrad.addColorStop(1, "rgba(0,67,132,0.44)");
-    ctx.fillStyle = trayGrad;
-    ctx.fillRect(0, 592, WIDTH, HEIGHT - 592);
-    ctx.strokeStyle = "rgba(203,255,255,0.24)";
-    ctx.lineWidth = 2;
-    ctx.shadowBlur = 5;
-    ctx.shadowColor = "rgba(131,255,255,0.2)";
     ctx.beginPath();
-    ctx.moveTo(-6, 612);
-    ctx.quadraticCurveTo(WIDTH * 0.5, 626, WIDTH + 6, 612);
+    ctx.moveTo(-8, 608);
+    ctx.quadraticCurveTo(WIDTH * 0.5, 632, WIDTH + 8, 608);
+    ctx.lineTo(WIDTH + 8, HEIGHT + 4);
+    ctx.lineTo(-8, HEIGHT + 4);
+    ctx.closePath();
+    const trayGrad = ctx.createLinearGradient(0, 608, 0, HEIGHT);
+    trayGrad.addColorStop(0, "rgba(104,234,255,0.22)");
+    trayGrad.addColorStop(0.36, "rgba(12,146,204,0.38)");
+    trayGrad.addColorStop(1, "rgba(4,72,138,0.58)");
+    ctx.fillStyle = trayGrad;
+    ctx.fill();
+    ctx.strokeStyle = "rgba(210,255,255,0.44)";
+    ctx.lineWidth = 2.4;
+    ctx.shadowBlur = 6;
+    ctx.shadowColor = "rgba(131,255,255,0.32)";
+    ctx.beginPath();
+    ctx.moveTo(-8, 608);
+    ctx.quadraticCurveTo(WIDTH * 0.5, 632, WIDTH + 8, 608);
     ctx.stroke();
     ctx.restore();
 
@@ -1043,46 +1081,57 @@ export class UIRenderer {
 
     const feverRect = { x: 99, y: 646, w: 216, h: 34 };
     ctx.save();
-    ctx.shadowBlur = 10;
+    ctx.shadowBlur = 11;
     ctx.shadowOffsetY = 3;
-    ctx.shadowColor = this.game.feverSystem.active ? "rgba(255,220,80,0.54)" : "rgba(0,48,105,0.34)";
+    ctx.shadowColor = this.game.feverSystem.active ? "rgba(255,220,80,0.62)" : "rgba(0,42,96,0.42)";
     makeRoundedRectPath(ctx, feverRect.x, feverRect.y, feverRect.w, feverRect.h, feverRect.h * 0.5);
     const feverBase = ctx.createLinearGradient(feverRect.x, feverRect.y, feverRect.x, feverRect.y + feverRect.h);
-    feverBase.addColorStop(0, "rgba(29,119,176,0.96)");
-    feverBase.addColorStop(0.42, "rgba(7,71,137,0.96)");
-    feverBase.addColorStop(1, "rgba(3,38,88,0.98)");
+    feverBase.addColorStop(0, "#145b9c");
+    feverBase.addColorStop(0.45, "#083b79");
+    feverBase.addColorStop(1, "#042152");
     ctx.fillStyle = feverBase;
     ctx.fill();
     ctx.shadowBlur = 0;
+    ctx.shadowOffsetY = 0;
     const fillWidth = feverRect.w * clamp(this.game.feverSystem.gauge / 100, 0, 1);
     if (fillWidth > 1) {
+      ctx.save();
+      makeRoundedRectPath(ctx, feverRect.x + 2, feverRect.y + 2, feverRect.w - 4, feverRect.h - 4, (feverRect.h - 4) * 0.5);
+      ctx.clip();
       const shift = (Date.now() * 0.001) % 1;
       const feverGrad = ctx.createLinearGradient(feverRect.x + shift * 90, feverRect.y, feverRect.x + feverRect.w + shift * 90, feverRect.y);
-      feverGrad.addColorStop(0, "#FF7948");
-      feverGrad.addColorStop(0.5, "#FFE967");
-      feverGrad.addColorStop(1, "#FFA24A");
-      makeRoundedRectPath(ctx, feverRect.x, feverRect.y, fillWidth, feverRect.h, feverRect.h * 0.5);
+      feverGrad.addColorStop(0, "#FF6E3B");
+      feverGrad.addColorStop(0.5, "#FFEB59");
+      feverGrad.addColorStop(1, "#FF9C38");
+      makeRoundedRectPath(ctx, feverRect.x + 2, feverRect.y + 2, Math.max(8, fillWidth - 4), feverRect.h - 4, (feverRect.h - 4) * 0.5);
       ctx.fillStyle = feverGrad;
       ctx.fill();
+      ctx.restore();
     }
-    ctx.strokeStyle = "rgba(193,249,255,0.4)";
-    ctx.lineWidth = 2.4;
+    ctx.save();
+    makeRoundedRectPath(ctx, feverRect.x + 6, feverRect.y + 3, feverRect.w - 12, feverRect.h * 0.42, (feverRect.h * 0.42) * 0.5);
+    const feverGloss = ctx.createLinearGradient(0, feverRect.y + 3, 0, feverRect.y + feverRect.h * 0.45);
+    feverGloss.addColorStop(0, "rgba(255,255,255,0.42)");
+    feverGloss.addColorStop(1, "rgba(255,255,255,0.02)");
+    ctx.fillStyle = feverGloss;
+    ctx.fill();
+    ctx.restore();
+    ctx.strokeStyle = this.game.feverSystem.active ? "rgba(255,244,158,0.85)" : "rgba(174,244,255,0.62)";
+    ctx.lineWidth = 2.6;
     makeRoundedRectPath(ctx, feverRect.x, feverRect.y, feverRect.w, feverRect.h, feverRect.h * 0.5);
     ctx.stroke();
-    this.drawStitchedRoundedRect(ctx, feverRect.x + 5, feverRect.y + 4, feverRect.w - 10, feverRect.h - 8, (feverRect.h - 8) * 0.5, 0.46);
-    ctx.strokeStyle = "rgba(0,32,82,0.3)";
-    ctx.lineWidth = 1;
-    makeRoundedRectPath(ctx, feverRect.x + 5, feverRect.y + feverRect.h - 9, feverRect.w - 10, 5, 3);
-    ctx.stroke();
+    this.drawStitchedRoundedRect(ctx, feverRect.x + 5, feverRect.y + 4, feverRect.w - 10, feverRect.h - 8, (feverRect.h - 8) * 0.5, 0.48);
     const feverScale = this.game.feverSystem.active ? 1 + Math.sin(this.game.elapsed * 8) * 0.06 : 1;
-    ctx.translate(WIDTH * 0.5, feverRect.y + feverRect.h * 0.5);
+    ctx.translate(WIDTH * 0.5, feverRect.y + feverRect.h * 0.5 + 0.5);
     ctx.scale(feverScale, feverScale);
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
-    ctx.shadowBlur = 4;
-    ctx.shadowColor = "rgba(0,0,0,0.4)";
-    ctx.fillStyle = this.game.feverSystem.active ? "#ffe57a" : "#ffffff";
+    ctx.lineJoin = "round";
+    ctx.lineWidth = 3;
+    ctx.strokeStyle = "rgba(0,32,78,0.72)";
+    ctx.fillStyle = this.game.feverSystem.active ? "#fff082" : "#ffffff";
     ctx.font = '900 15px "Trebuchet MS", sans-serif';
+    ctx.strokeText("FEVER", 0, 0);
     ctx.fillText("FEVER", 0, 0);
     ctx.restore();
 
@@ -1503,57 +1552,148 @@ export class UIRenderer {
     }
   }
 
+  drawFitText(ctx, text, x, y, maxWidth, baseSize = 16, minSize = 11, weight = 900, align = "left") {
+    const content = String(text || "");
+    let size = baseSize;
+    ctx.textAlign = align;
+    ctx.textBaseline = "middle";
+    while (size > minSize) {
+      ctx.font = `${weight} ${size}px "Trebuchet MS", "Yu Gothic", sans-serif`;
+      if (ctx.measureText(content).width <= maxWidth) break;
+      size -= 0.5;
+    }
+    ctx.font = `${weight} ${size}px "Trebuchet MS", "Yu Gothic", sans-serif`;
+    ctx.fillText(content, x, y, maxWidth);
+  }
+
+  drawGlossyActionButton(ctx, rect, label, options = {}) {
+    const {
+      top = "#ffc247",
+      mid = "#ff7e17",
+      bot = "#d94a00",
+      border = "#fff0b8",
+      textColor = "#ffffff",
+      subtitle = "",
+      disabled = false,
+      size = 18,
+      radius = Math.min(20, rect.h * 0.45)
+    } = options;
+    const profile = this.profile();
+    ctx.save();
+    ctx.globalAlpha = disabled ? 0.42 : 1;
+    if (profile.drawDecorations && !disabled) {
+      ctx.shadowBlur = 10;
+      ctx.shadowOffsetY = 4;
+      ctx.shadowColor = "rgba(0,38,84,0.42)";
+    }
+    makeRoundedRectPath(ctx, rect.x, rect.y, rect.w, rect.h, radius);
+    if (profile.useRichSurfaces) {
+      const grad = ctx.createLinearGradient(rect.x, rect.y, rect.x, rect.y + rect.h);
+      grad.addColorStop(0, top);
+      grad.addColorStop(0.52, mid);
+      grad.addColorStop(1, bot);
+      ctx.fillStyle = grad;
+    } else {
+      ctx.fillStyle = mid;
+    }
+    ctx.fill();
+    ctx.shadowBlur = 0;
+    ctx.shadowOffsetY = 0;
+
+    if (profile.useRichSurfaces) {
+      makeRoundedRectPath(ctx, rect.x + 3, rect.y + 3, rect.w - 6, rect.h * 0.44, Math.max(6, radius - 3));
+      const sheen = ctx.createLinearGradient(0, rect.y + 3, 0, rect.y + rect.h * 0.47);
+      sheen.addColorStop(0, "rgba(255,255,255,0.44)");
+      sheen.addColorStop(1, "rgba(255,255,255,0.04)");
+      ctx.fillStyle = sheen;
+      ctx.fill();
+    }
+
+    ctx.strokeStyle = border;
+    ctx.lineWidth = 2.4;
+    makeRoundedRectPath(ctx, rect.x, rect.y, rect.w, rect.h, radius);
+    ctx.stroke();
+
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    const labelY = subtitle ? rect.y + rect.h * 0.41 : rect.y + rect.h * 0.51;
+    ctx.font = `900 ${size}px "Trebuchet MS", "Yu Gothic", sans-serif`;
+    if (textColor === "#ffffff") {
+      ctx.lineJoin = "round";
+      ctx.lineWidth = 3;
+      ctx.strokeStyle = "rgba(0,32,74,0.45)";
+      ctx.strokeText(label, rect.x + rect.w * 0.5, labelY, rect.w - 10);
+    }
+    ctx.fillStyle = textColor;
+    ctx.fillText(label, rect.x + rect.w * 0.5, labelY, rect.w - 10);
+
+    if (subtitle) {
+      ctx.font = '800 10.5px "Trebuchet MS", "Yu Gothic", sans-serif';
+      ctx.fillStyle = textColor === "#ffffff" ? "rgba(255,250,225,0.94)" : textColor;
+      ctx.fillText(subtitle, rect.x + rect.w * 0.5, rect.y + rect.h - 13, rect.w - 12);
+    }
+    ctx.restore();
+  }
+
   drawSelectionTopBar(ctx) {
     const profile = this.profile();
     const pills = [
-      { x: 16, w: 98, kind: "level", value: "0%" },
-      { x: 121, w: 170, kind: "coin", value: formatNumber(this.game.coins) },
-      { x: 298, w: 100, kind: "ruby", value: "0" }
+      { x: 14, w: 98, kind: "level", value: "0%" },
+      { x: 119, w: 174, kind: "coin", value: formatNumber(this.game.coins) },
+      { x: 300, w: 100, kind: "ruby", value: "0" }
     ];
 
     for (const pill of pills) {
       ctx.save();
-      ctx.shadowBlur = profile.drawDecorations ? 10 : 0;
-      ctx.shadowOffsetY = 4;
-      ctx.shadowColor = "rgba(0,32,76,0.58)";
-      makeRoundedRectPath(ctx, pill.x, 14, pill.w, 46, 23);
+      ctx.shadowBlur = profile.drawDecorations ? 9 : 0;
+      ctx.shadowOffsetY = 3;
+      ctx.shadowColor = "rgba(0,42,92,0.44)";
+      makeRoundedRectPath(ctx, pill.x, 12, pill.w, 44, 22);
       if (profile.useRichSurfaces) {
-        const g = ctx.createLinearGradient(0, 14, 0, 60);
-        g.addColorStop(0, "#174f7d");
-        g.addColorStop(1, "#08355f");
+        const g = ctx.createLinearGradient(0, 12, 0, 56);
+        g.addColorStop(0, "#1d6ba4");
+        g.addColorStop(0.5, "#114d84");
+        g.addColorStop(1, "#0a3663");
         ctx.fillStyle = g;
       } else {
-        ctx.fillStyle = "#123e69";
+        ctx.fillStyle = "#12497a";
       }
       ctx.fill();
       ctx.shadowBlur = 0;
-      ctx.lineWidth = 4;
-      ctx.strokeStyle = "#69eaff";
+      ctx.shadowOffsetY = 0;
+      if (profile.useRichSurfaces) {
+        makeRoundedRectPath(ctx, pill.x + 3, 14, pill.w - 6, 18, 12);
+        ctx.fillStyle = "rgba(255,255,255,0.16)";
+        ctx.fill();
+      }
+      ctx.lineWidth = 3.2;
+      ctx.strokeStyle = "#85f4ff";
+      makeRoundedRectPath(ctx, pill.x, 12, pill.w, 44, 22);
       ctx.stroke();
-      this.drawStitchedRoundedRect(ctx, pill.x + 5, 19, pill.w - 10, 36, 18, 0.66);
+      this.drawStitchedRoundedRect(ctx, pill.x + 5, 17, pill.w - 10, 34, 17, 0.58);
 
-      const iconX = pill.x + 23;
-      const iconY = 37;
+      const iconX = pill.x + 22;
+      const iconY = 34;
       if (pill.kind === "level") {
         ctx.save();
         ctx.translate(iconX, iconY);
-        ctx.fillStyle = "#ffc42e";
-        ctx.strokeStyle = "#fff0a3";
+        ctx.fillStyle = "#ffd036";
+        ctx.strokeStyle = "#fff4ad";
         ctx.lineWidth = 2;
-        drawStarPath(ctx, 5, 16, 7.5);
+        drawStarPath(ctx, 5, 15.5, 7.2);
         ctx.fill();
         ctx.stroke();
         ctx.restore();
       } else {
         if (profile.useRichSurfaces) {
-          const iconGrad = ctx.createRadialGradient(iconX - 5, iconY - 6, 2, iconX, iconY, 17);
+          const iconGrad = ctx.createRadialGradient(iconX - 5, iconY - 6, 2, iconX, iconY, 16);
           if (pill.kind === "coin") {
-            iconGrad.addColorStop(0, "#fff1a6");
-            iconGrad.addColorStop(0.5, "#ffc11f");
-            iconGrad.addColorStop(1, "#ec8b00");
+            iconGrad.addColorStop(0, "#fff5b8");
+            iconGrad.addColorStop(0.5, "#ffc629");
+            iconGrad.addColorStop(1, "#e88600");
           } else {
-            iconGrad.addColorStop(0, "#ffc8d5");
-            iconGrad.addColorStop(0.48, "#ff6285");
+            iconGrad.addColorStop(0, "#ffd0dc");
+            iconGrad.addColorStop(0.48, "#ff6289");
             iconGrad.addColorStop(1, "#d9255c");
           }
           ctx.fillStyle = iconGrad;
@@ -1561,9 +1701,9 @@ export class UIRenderer {
           ctx.fillStyle = pill.kind === "coin" ? "#e8a600" : "#df4168";
         }
         ctx.beginPath();
-        ctx.arc(iconX, iconY, 17, 0, Math.PI * 2);
+        ctx.arc(iconX, iconY, 16, 0, Math.PI * 2);
         ctx.fill();
-        ctx.strokeStyle = "rgba(255,255,255,0.8)";
+        ctx.strokeStyle = "rgba(255,255,255,0.85)";
         ctx.lineWidth = 2;
         ctx.stroke();
       }
@@ -1571,7 +1711,7 @@ export class UIRenderer {
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
       ctx.fillStyle = pill.kind === "ruby" ? "#ffffff" : "#7b4300";
-      ctx.font = `900 ${pill.kind === "ruby" ? 17 : 15}px "Trebuchet MS", sans-serif`;
+      ctx.font = `900 ${pill.kind === "ruby" ? 16 : 14}px "Trebuchet MS", sans-serif`;
       if (pill.kind === "level") {
         ctx.fillText("0", iconX, iconY + 1);
       } else if (pill.kind === "coin") {
@@ -1582,8 +1722,8 @@ export class UIRenderer {
 
       ctx.textAlign = "left";
       ctx.fillStyle = "#ffffff";
-      ctx.font = `900 ${pill.kind === "coin" ? 20 : 18}px "Trebuchet MS", sans-serif`;
-      ctx.fillText(pill.value, pill.x + 47, iconY + 1);
+      ctx.font = `900 ${pill.kind === "coin" ? 19 : 17}px "Trebuchet MS", sans-serif`;
+      ctx.fillText(pill.value, pill.x + 44, iconY + 1, pill.w - 52);
       ctx.restore();
     }
   }
@@ -1591,158 +1731,414 @@ export class UIRenderer {
   drawSelectionShell(ctx, title, instruction, height = 552) {
     const profile = this.profile();
     ctx.save();
-    ctx.shadowBlur = profile.drawDecorations ? 18 : 0;
-    ctx.shadowOffsetY = 8;
-    ctx.shadowColor = "rgba(0,36,84,0.58)";
-    makeRoundedRectPath(ctx, 14, 74, 386, height, 31);
+    ctx.shadowBlur = profile.drawDecorations ? 16 : 0;
+    ctx.shadowOffsetY = 6;
+    ctx.shadowColor = "rgba(0,44,96,0.44)";
+    makeRoundedRectPath(ctx, 14, 68, 386, height, 28);
     if (profile.useRichSurfaces) {
-      const shell = ctx.createLinearGradient(14, 74, 400, 626);
-      shell.addColorStop(0, "#16c8ec");
-      shell.addColorStop(0.5, "#079dcc");
-      shell.addColorStop(1, "#0478af");
+      const shell = ctx.createLinearGradient(14, 68, 400, 68 + height);
+      shell.addColorStop(0, "#38d9f7");
+      shell.addColorStop(0.5, "#14b0e0");
+      shell.addColorStop(1, "#0a87c0");
       ctx.fillStyle = shell;
     } else {
-      ctx.fillStyle = "#087fae";
+      ctx.fillStyle = "#129ad0";
     }
     ctx.fill();
     ctx.shadowBlur = 0;
-    ctx.strokeStyle = "#59edff";
-    ctx.lineWidth = 5;
+    ctx.shadowOffsetY = 0;
+    ctx.strokeStyle = "#8cf4ff";
+    ctx.lineWidth = 4.5;
     ctx.stroke();
-    this.drawStitchedRoundedRect(ctx, 21, 82, 372, height - 15, 25, 0.74);
+    this.drawStitchedRoundedRect(ctx, 20, 74, 374, height - 12, 22, 0.72);
 
-    ctx.fillStyle = "rgba(248,253,255,0.97)";
-    ctx.fillRect(18, 102, 378, 58);
+    ctx.fillStyle = "rgba(250,254,255,0.97)";
+    ctx.fillRect(18, 96, 378, 56);
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
-    ctx.fillStyle = "#07527e";
-    ctx.font = '900 29px "Trebuchet MS", "Yu Gothic", sans-serif';
-    ctx.fillText(title, WIDTH * 0.5, 131);
+    ctx.fillStyle = "#085786";
+    ctx.font = '900 28px "Trebuchet MS", "Yu Gothic", sans-serif';
+    ctx.fillText(title, WIDTH * 0.5, 124);
 
-    makeRoundedRectPath(ctx, 42, 171, 330, 48, 24);
-    ctx.fillStyle = "#073b66";
+    makeRoundedRectPath(ctx, 42, 165, 330, 46, 23);
+    ctx.fillStyle = "#0a4378";
     ctx.fill();
-    this.drawStitchedRoundedRect(ctx, 47, 176, 320, 38, 19, 0.6);
-    ctx.fillStyle = "#46e5ff";
-    ctx.font = '800 18px "Trebuchet MS", "Yu Gothic", sans-serif';
-    ctx.fillText(instruction, WIDTH * 0.5, 195);
+    this.drawStitchedRoundedRect(ctx, 47, 170, 320, 36, 18, 0.58);
+    ctx.fillStyle = "#6bf0ff";
+    ctx.font = '800 17px "Trebuchet MS", "Yu Gothic", sans-serif';
+    ctx.fillText(instruction, WIDTH * 0.5, 188);
     ctx.restore();
   }
 
   drawTitleScreen(ctx) {
     this.drawSelectionTopBar(ctx);
-    this.drawSelectionShell(ctx, "キャラ選択", "マイツムを選んでね！", 550);
 
+    const profile = this.profile();
     const featured = TSUM_TYPES[this.game.selectedMyTsumIndex];
 
+    // Bright cyan/sky-blue stitched outer shell
+    ctx.save();
+    ctx.shadowBlur = profile.drawDecorations ? 16 : 0;
+    ctx.shadowOffsetY = 6;
+    ctx.shadowColor = "rgba(0,44,96,0.42)";
+    makeRoundedRectPath(ctx, 14, 66, 386, 556, 28);
+    if (profile.useRichSurfaces) {
+      const shell = ctx.createLinearGradient(14, 66, 400, 622);
+      shell.addColorStop(0, "#38d9f7");
+      shell.addColorStop(0.5, "#15b2e2");
+      shell.addColorStop(1, "#0b8bc4");
+      ctx.fillStyle = shell;
+    } else {
+      ctx.fillStyle = "#129ad0";
+    }
+    ctx.fill();
+    ctx.shadowBlur = 0;
+    ctx.shadowOffsetY = 0;
+    ctx.strokeStyle = "#8cf4ff";
+    ctx.lineWidth = 4.5;
+    ctx.stroke();
+    this.drawStitchedRoundedRect(ctx, 20, 72, 374, 544, 22, 0.72);
+    ctx.restore();
+
+    // Top Hero Stage (deep blue showcase)
+    const stageX = 26;
+    const stageY = 78;
+    const stageW = 362;
+    const stageH = 188;
+    ctx.save();
+    makeRoundedRectPath(ctx, stageX, stageY, stageW, stageH, 22);
+    if (profile.useRichSurfaces) {
+      const stageGrad = ctx.createLinearGradient(stageX, stageY, stageX, stageY + stageH);
+      stageGrad.addColorStop(0, "#1c5ba0");
+      stageGrad.addColorStop(0.52, "#0f3d78");
+      stageGrad.addColorStop(1, "#082652");
+      ctx.fillStyle = stageGrad;
+    } else {
+      ctx.fillStyle = "#0e3a72";
+    }
+    ctx.fill();
+    if (profile.useRichSurfaces) {
+      const spot = ctx.createRadialGradient(96, 146, 10, 96, 146, 62);
+      spot.addColorStop(0, "rgba(130,242,255,0.42)");
+      spot.addColorStop(0.65, "rgba(68,188,255,0.12)");
+      spot.addColorStop(1, "rgba(15,61,120,0)");
+      ctx.fillStyle = spot;
+      ctx.beginPath();
+      ctx.arc(96, 146, 62, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.strokeStyle = "#6ceeff";
+    ctx.lineWidth = 2.6;
+    makeRoundedRectPath(ctx, stageX, stageY, stageW, stageH, 22);
+    ctx.stroke();
+    this.drawStitchedRoundedRect(ctx, stageX + 5, stageY + 5, stageW - 10, stageH - 10, 17, 0.45);
+    ctx.restore();
+
+    // Hero Left: Large selected Tsum + MyTsum badge
+    this.drawCharacterBubble(ctx, featured, 96, 150, 42, true);
+    ctx.save();
+    makeRoundedRectPath(ctx, 36, 86, 68, 20, 10);
+    const badgeGrad = ctx.createLinearGradient(36, 86, 36, 106);
+    badgeGrad.addColorStop(0, "#fff48a");
+    badgeGrad.addColorStop(1, "#ffb31a");
+    ctx.fillStyle = badgeGrad;
+    ctx.fill();
+    ctx.strokeStyle = "#ffffff";
+    ctx.lineWidth = 1.6;
+    ctx.stroke();
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillStyle = "#633000";
+    ctx.font = '900 10.5px "Trebuchet MS", "Yu Gothic", sans-serif';
+    ctx.fillText("マイツム", 70, 96.5);
+    ctx.restore();
+
+    // Hero Right: Full character name (auto-fit, never truncated) & skill summary
+    const infoX = 152;
+    const infoMaxW = 222;
+    ctx.save();
+    ctx.shadowBlur = 4;
+    ctx.shadowColor = "rgba(0,18,48,0.68)";
+    ctx.fillStyle = "#ffffff";
+    this.drawFitText(ctx, featured.name, infoX, 108, infoMaxW, 18, 12, 900, "left");
+    ctx.shadowBlur = 0;
+
+    // Skill summary pill
+    makeRoundedRectPath(ctx, infoX, 124, infoMaxW, 24, 12);
+    ctx.fillStyle = "rgba(8,28,62,0.72)";
+    ctx.fill();
+    ctx.strokeStyle = "rgba(110,235,255,0.45)";
+    ctx.lineWidth = 1.2;
+    ctx.stroke();
+    ctx.fillStyle = "#ffe97a";
+    this.drawFitText(ctx, `スキル：${featured.skillName}`, infoX + 10, 136, infoMaxW - 20, 11.5, 9.5, 800, "left");
+
+    // Compact stat chips (Score & Skill Charge)
+    const maxCharge = this.game.skillSystem?.maxCharge || 0;
+    const chipY = 158;
+    makeRoundedRectPath(ctx, infoX, chipY, 106, 22, 11);
+    ctx.fillStyle = "rgba(255,255,255,0.12)";
+    ctx.fill();
+    ctx.fillStyle = "#c8f7ff";
+    ctx.font = '800 10.5px "Trebuchet MS", "Yu Gothic", sans-serif';
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(`スコア ${featured.score}`, infoX + 53, chipY + 11.5);
+
+    makeRoundedRectPath(ctx, infoX + 112, chipY, 110, 22, 11);
+    ctx.fillStyle = "rgba(255,255,255,0.12)";
+    ctx.fill();
+    ctx.fillStyle = "#ffe896";
+    ctx.fillText(maxCharge > 0 ? `必要ツム ${maxCharge}` : "スキル準備OK", infoX + 167, chipY + 11.5);
+
+    if (featured.description) {
+      ctx.fillStyle = "rgba(215,246,255,0.88)";
+      this.drawFitText(ctx, featured.description, infoX + 2, 194, infoMaxW - 4, 10, 8.5, 600, "left");
+    } else {
+      ctx.fillStyle = "rgba(195,240,255,0.8)";
+      ctx.textAlign = "left";
+      ctx.font = '700 10px "Trebuchet MS", "Yu Gothic", sans-serif';
+      ctx.fillText("下のコレクションからマイツムを選択", infoX + 2, 194, infoMaxW - 4);
+    }
+    ctx.restore();
+
+    // Hero Bottom: Skill Lv 1-6 bar with - / + buttons
+    const { minus, plus } = this.game.getLevelButtonRects();
+    const isAutoChain = featured.id === "autoChain";
+    ctx.save();
+    makeRoundedRectPath(ctx, 38, 212, 338, 42, 21);
+    ctx.fillStyle = "rgba(4,22,54,0.78)";
+    ctx.fill();
+    ctx.strokeStyle = "rgba(116,238,255,0.52)";
+    ctx.lineWidth = 1.6;
+    ctx.stroke();
+
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillStyle = "#aeeeff";
+    ctx.font = '800 11px "Trebuchet MS", "Yu Gothic", sans-serif';
+    ctx.fillText("スキルLv", WIDTH * 0.5 - 32, 226);
+    ctx.fillStyle = "#fff280";
+    ctx.font = '900 17px "Trebuchet MS", sans-serif';
+    ctx.fillText(`${this.game.selectedSkillLevel}`, WIDTH * 0.5 + 14, 226);
+    ctx.fillStyle = "rgba(255,255,255,0.72)";
+    ctx.font = '800 11px "Trebuchet MS", sans-serif';
+    ctx.fillText("/ 6", WIDTH * 0.5 + 34, 226);
+
+    // 6-segment skill level gauge pips
+    const segCount = 6;
+    const segW = 20;
+    const segGap = 4;
+    const segTotalW = segCount * segW + (segCount - 1) * segGap;
+    const segStartX = WIDTH * 0.5 - segTotalW * 0.5;
+    for (let s = 0; s < segCount; s += 1) {
+      const lit = s < this.game.selectedSkillLevel;
+      makeRoundedRectPath(ctx, segStartX + s * (segW + segGap), 239, segW, 7, 3.5);
+      ctx.fillStyle = lit ? "#ffd83b" : "rgba(255,255,255,0.18)";
+      ctx.fill();
+    }
+    ctx.restore();
+
+    this.drawGlossyActionButton(ctx, minus, "−", {
+      top: "#4cc4f5",
+      mid: "#1b80c4",
+      bot: "#0d528c",
+      border: "#a8f3ff",
+      size: 22,
+      radius: 17,
+      disabled: isAutoChain || this.game.selectedSkillLevel <= 1
+    });
+    this.drawGlossyActionButton(ctx, plus, "＋", {
+      top: "#fff078",
+      mid: "#f6b21a",
+      bot: "#d87d00",
+      border: "#fff8c4",
+      textColor: "#5e3100",
+      size: 22,
+      radius: 17,
+      disabled: isAutoChain || this.game.selectedSkillLevel >= 6
+    });
+
+    // Middle Section: "ツムツムコレクション" ribbon
+    const page = this.game.getTitleCharacterPage();
+    const pageCount = this.game.getTitleCharacterPageCount();
+    ctx.save();
+    makeRoundedRectPath(ctx, 24, 274, 366, 30, 15);
+    const ribbonGrad = ctx.createLinearGradient(24, 274, 24, 304);
+    ribbonGrad.addColorStop(0, "#ffffff");
+    ribbonGrad.addColorStop(1, "#dcf8ff");
+    ctx.fillStyle = ribbonGrad;
+    ctx.fill();
+    ctx.strokeStyle = "#86f3ff";
+    ctx.lineWidth = 2.2;
+    ctx.stroke();
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillStyle = "#085282";
+    ctx.font = '900 14.5px "Trebuchet MS", "Yu Gothic", sans-serif';
+    ctx.fillText("ツムツムコレクション", WIDTH * 0.5 - 12, 289.5);
+
+    makeRoundedRectPath(ctx, 336, 279, 46, 20, 10);
+    ctx.fillStyle = "#0f5c96";
+    ctx.fill();
+    ctx.fillStyle = "#ffffff";
+    ctx.font = '800 10.5px "Trebuchet MS", sans-serif';
+    ctx.fillText(`${page + 1} / ${pageCount}`, 359, 289.5);
+    ctx.restore();
+
+    // 4x2 Character Grid (no cramped name text inside cards)
     const charRects = this.game.getTitleCharacterRects();
     const selectable = this.game.getTitleCharacterPageTypes();
     for (let i = 0; i < charRects.length; i += 1) {
       const rect = charRects[i];
       const type = selectable[i];
       const selected = type.id === featured.id;
-      this.drawGlassPanel(ctx, rect.x, rect.y, rect.w, rect.h, 18, selected ? 0.34 : 0.72);
-      this.drawStitchedRoundedRect(ctx, rect.x + 4, rect.y + 4, rect.w - 8, rect.h - 8, 14, selected ? 0.92 : 0.48);
+
+      ctx.save();
+      makeRoundedRectPath(ctx, rect.x, rect.y, rect.w, rect.h, 16);
+      if (selected) {
+        const selGrad = ctx.createLinearGradient(rect.x, rect.y, rect.x, rect.y + rect.h);
+        selGrad.addColorStop(0, "#fff899");
+        selGrad.addColorStop(0.55, "#ffd93b");
+        selGrad.addColorStop(1, "#f2a914");
+        ctx.fillStyle = selGrad;
+      } else if (profile.useRichSurfaces) {
+        const cardGrad = ctx.createLinearGradient(rect.x, rect.y, rect.x, rect.y + rect.h);
+        cardGrad.addColorStop(0, "#248bc9");
+        cardGrad.addColorStop(1, "#10558e");
+        ctx.fillStyle = cardGrad;
+      } else {
+        ctx.fillStyle = "#145d96";
+      }
+      ctx.fill();
+
+      if (profile.useRichSurfaces) {
+        makeRoundedRectPath(ctx, rect.x + 3, rect.y + 3, rect.w - 6, rect.h * 0.36, 12);
+        ctx.fillStyle = selected ? "rgba(255,255,255,0.36)" : "rgba(255,255,255,0.14)";
+        ctx.fill();
+      }
+
+      ctx.strokeStyle = selected ? "#ffffff" : "rgba(155,244,255,0.72)";
+      ctx.lineWidth = selected ? 3.2 : 2;
+      makeRoundedRectPath(ctx, rect.x, rect.y, rect.w, rect.h, 16);
+      ctx.stroke();
+      this.drawStitchedRoundedRect(ctx, rect.x + 4, rect.y + 4, rect.w - 8, rect.h - 8, 12, selected ? 0.85 : 0.46);
+      ctx.restore();
+
       if (selected) {
         ctx.save();
-        ctx.strokeStyle = "#ffe55e";
-        ctx.lineWidth = 3;
-        makeRoundedRectPath(ctx, rect.x, rect.y, rect.w, rect.h, 18);
+        makeRoundedRectPath(ctx, rect.x + 6, rect.y + 7, rect.w - 12, 19, 9.5);
+        const pillGrad = ctx.createLinearGradient(rect.x, rect.y + 7, rect.x, rect.y + 26);
+        pillGrad.addColorStop(0, "#ff6842");
+        pillGrad.addColorStop(1, "#d92f16");
+        ctx.fillStyle = pillGrad;
+        ctx.fill();
+        ctx.strokeStyle = "#fff5cc";
+        ctx.lineWidth = 1.2;
         ctx.stroke();
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillStyle = "#ffffff";
+        ctx.font = '900 9.5px "Trebuchet MS", "Yu Gothic", sans-serif';
+        ctx.fillText("マイツム", rect.x + rect.w * 0.5, rect.y + 17);
         ctx.restore();
+        this.drawCharacterBubble(ctx, type, rect.x + rect.w * 0.5, rect.y + 68, 26, true);
+      } else {
+        this.drawCharacterBubble(ctx, type, rect.x + rect.w * 0.5, rect.y + 56, 27, false);
       }
-      this.drawCharacterBubble(ctx, type, rect.x + rect.w * 0.5, rect.y + 25, 20, selected);
-      ctx.save();
-      ctx.textAlign = "center";
-      ctx.textBaseline = "middle";
-      ctx.fillStyle = selected ? "#fff49b" : "#ffffff";
-      ctx.font = '800 8px "Trebuchet MS", "Yu Gothic", sans-serif';
-      const shortName = type.name.length > 8 ? `${type.name.slice(0, 7)}…` : type.name;
-      ctx.fillText(shortName, rect.x + rect.w * 0.5, rect.y + 53);
-      ctx.restore();
     }
 
-    const page = this.game.getTitleCharacterPage();
-    const pageCount = this.game.getTitleCharacterPageCount();
     const pageButtons = this.game.getTitlePageButtonRects();
     this.drawTitlePageArrow(ctx, pageButtons.previous, "left", page > 0);
     this.drawTitlePageArrow(ctx, pageButtons.next, "right", page < pageCount - 1);
 
-    const { minus, plus } = this.game.getLevelButtonRects();
-    this.drawGlassPanel(ctx, 34, 366, 346, 58, 20, 0.7);
-    ctx.save();
-    ctx.textAlign = "center";
-    ctx.textBaseline = "middle";
-    ctx.fillStyle = "#ffffff";
-    ctx.font = '800 14px "Trebuchet MS", "Yu Gothic", sans-serif';
-    ctx.fillText("スキルレベル", WIDTH * 0.5, 382);
-    ctx.font = '900 23px "Trebuchet MS", sans-serif';
-    ctx.fillStyle = "#fff7cb";
-    ctx.fillText(`Lv ${this.game.selectedSkillLevel}`, WIDTH * 0.5, 405);
-    ctx.restore();
-    this.drawButton(ctx, minus, "−", { fill: "#146ca1", size: 25 });
-    this.drawButton(ctx, plus, "+", { fill: "#f3a515", glow: "#ffd04a", textColor: "#6e3d00", size: 25 });
+    // Page indicator dots
+    if (pageCount > 1) {
+      ctx.save();
+      const dotY = 578;
+      const dotSpacing = 18;
+      const startDotX = WIDTH * 0.5 - ((pageCount - 1) * dotSpacing) * 0.5;
+      for (let p = 0; p < pageCount; p += 1) {
+        const active = p === page;
+        const dx = startDotX + p * dotSpacing;
+        if (active) {
+          makeRoundedRectPath(ctx, dx - 9, dotY - 4.5, 18, 9, 4.5);
+          ctx.fillStyle = "#ffe55e";
+          ctx.fill();
+          ctx.strokeStyle = "#ffffff";
+          ctx.lineWidth = 1.4;
+          ctx.stroke();
+        } else {
+          ctx.beginPath();
+          ctx.arc(dx, dotY, 4.2, 0, Math.PI * 2);
+          ctx.fillStyle = "rgba(255,255,255,0.45)";
+          ctx.fill();
+        }
+      }
+      ctx.restore();
+    }
 
-    this.drawGlassPanel(ctx, 34, 434, 346, 105, 20, 0.7);
-    ctx.save();
-    ctx.textAlign = "center";
-    ctx.textBaseline = "middle";
-    ctx.fillStyle = "#ffffff";
-    ctx.font = '900 15px "Trebuchet MS", "Yu Gothic", sans-serif';
-    ctx.fillText(featured.name, WIDTH * 0.5, 451);
-    ctx.fillStyle = "#53e8ff";
-    ctx.font = '700 11px "Trebuchet MS", "Yu Gothic", sans-serif';
-    ctx.fillText(`${featured.skillName} ・ ツムスコア ${featured.score}`, WIDTH * 0.5, 468);
-    ctx.restore();
+    // Subtle non-default status indicators (only shown when customized in 詳細設定)
+    const activeFlags = [];
+    if (this.game.isCheatActive?.() === true) activeFlags.push("チートON");
+    if (profile.id !== "normal") activeFlags.push(`軽量化:${profile.label}`);
+    if (this.game.skillVisualsEnabled === false) activeFlags.push("演出OFF");
+    if (this.game.gameAudio?.isMuted?.() === true) activeFlags.push("効果音OFF");
+    if (activeFlags.length > 0) {
+      ctx.save();
+      const flagText = activeFlags.join(" / ");
+      makeRoundedRectPath(ctx, 56, 592, 302, 20, 10);
+      ctx.fillStyle = "rgba(5,32,68,0.62)";
+      ctx.fill();
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillStyle = "#d8f8ff";
+      ctx.font = '700 10px "Trebuchet MS", "Yu Gothic", sans-serif';
+      ctx.fillText(flagText, WIDTH * 0.5, 602.5, 290);
+      ctx.restore();
+    }
+
+    // Bottom Dock: Left = Mode Toggle, Center = Big Orange 決定, Right = 詳細設定
     const modeRects = this.game.getTitleModeRects();
     const battleMode = this.game.gameMode === "battle";
-    this.drawButton(ctx, modeRects.solo, "ひとりで", {
-      fill: battleMode ? "#425b78" : "#168dc4",
-      glow: battleMode ? "#5f7894" : "#82ebff",
-      size: 13
+    this.drawGlossyActionButton(ctx, modeRects.solo, "ひとりで", {
+      top: battleMode ? "#567996" : "#40d2f5",
+      mid: battleMode ? "#3b5873" : "#1596cf",
+      bot: battleMode ? "#263c52" : "#0b6396",
+      border: battleMode ? "rgba(185,220,240,0.48)" : "#b2f8ff",
+      size: 11.5,
+      radius: 14
     });
-    this.drawButton(ctx, modeRects.battle, "CPUと対戦", {
-      fill: battleMode ? "#e54e75" : "#425b78",
-      glow: battleMode ? "#ff9cb0" : "#5f7894",
-      size: 13
-    });
-    const visualToggleRect = this.game.getTitleSkillVisualToggleRect();
-    const visualsEnabled = this.game.skillVisualsEnabled !== false;
-    this.drawButton(ctx, visualToggleRect, `演出 ${visualsEnabled ? "ON" : "OFF"}`, {
-      fill: visualsEnabled ? "#14a89b" : "#4c5f76",
-      glow: visualsEnabled ? "#7fffe9" : "#71849a",
-      size: 13
-    });
-    const qualityProfile = this.profile();
-    this.drawButton(ctx, this.game.getTitleRenderQualityRect(), `軽量化 ${qualityProfile.label}`, {
-      fill: qualityProfile.id === "normal" ? "#3e6687" : qualityProfile.id === "light" ? "#168f7e" : "#56606b",
-      glow: qualityProfile.id === "normal" ? "#74b6e8" : "#8affdf",
-      size: 12
-    });
-    const cheatEnabled = this.game.isCheatActive?.() === true;
-    this.drawButton(ctx, this.game.getTitleCheatToggleRect(), `チート ${cheatEnabled ? "ON" : "OFF"}`, {
-      fill: cheatEnabled ? "#d64cff" : "#4c5f76",
-      glow: cheatEnabled ? "#f1a6ff" : "#71849a",
-      size: 14
-    });
-    this.drawButton(ctx, this.game.getTitleCheatSettingsRect(), "チート設定", {
-      fill: cheatEnabled ? "#7f55d9" : "#39495d",
-      glow: cheatEnabled ? "#cbb7ff" : "#516277",
-      size: 13,
-      disabled: !cheatEnabled
+    this.drawGlossyActionButton(ctx, modeRects.battle, "CPUと対戦", {
+      top: battleMode ? "#ff7ca0" : "#567996",
+      mid: battleMode ? "#e64370" : "#3b5873",
+      bot: battleMode ? "#b51e4b" : "#263c52",
+      border: battleMode ? "#ffd0de" : "rgba(185,220,240,0.48)",
+      size: 11.5,
+      radius: 14
     });
 
-    this.drawButton(ctx, this.game.getTitlePlayRect(), "決定", {
-      fill: "#f24e70",
-      glow: "#ff93a8",
+    this.drawGlossyActionButton(ctx, this.game.getTitlePlayRect(), "決定", {
+      top: "#ffc247",
+      mid: "#ff7e17",
+      bot: "#d94a00",
+      border: "#fff0b8",
+      textColor: "#ffffff",
       subtitle: "アイテム選択へ",
-      size: 25
+      size: 24,
+      radius: 22
     });
-    this.drawButton(ctx, ADVANCED_SETTINGS_RECTS.entry, "詳細設定", {
-      fill: "#355873",
-      glow: "#527d99",
-      size: 11
+
+    this.drawGlossyActionButton(ctx, ADVANCED_SETTINGS_RECTS.entry, "詳細設定", {
+      top: "#44b5e6",
+      mid: "#1b7ab8",
+      bot: "#0f4e82",
+      border: "#a3f2ff",
+      subtitle: "演出・軽量化",
+      size: 13,
+      radius: 18
     });
+
     if (this.profile().drawDecorations) {
       this.drawTsumTsumLogo(ctx);
     }
@@ -1757,10 +2153,10 @@ export class UIRenderer {
     ctx.fillStyle = "rgba(0,18,43,0.74)";
     ctx.fillRect(0, 0, WIDTH, HEIGHT);
     makeRoundedRectPath(ctx, 19, 96, 376, 548, 25);
-    ctx.fillStyle = "#073b66";
+    ctx.fillStyle = "#084274";
     ctx.fill();
-    ctx.strokeStyle = "#65e7ff";
-    ctx.lineWidth = 3;
+    ctx.strokeStyle = "#7cf0ff";
+    ctx.lineWidth = 3.2;
     ctx.stroke();
     this.drawStitchedRoundedRect(ctx, 27, 104, 360, 532, 20, 0.55);
     ctx.textAlign = "left";
@@ -1779,12 +2175,34 @@ export class UIRenderer {
     }
 
     if (section === "game") {
-      this.drawGlassPanel(ctx, 42, 249, 330, 154, 18, 0.7);
+      this.drawGlassPanel(ctx, 42, 249, 330, 232, 18, 0.72);
       ctx.fillStyle = "#c9f4ff";
       ctx.font = '700 15px "Trebuchet MS", "Yu Gothic", sans-serif';
-      ctx.fillText("ゲーム設定", 61, 282);
-      ctx.font = '500 13px "Trebuchet MS", "Yu Gothic", sans-serif';
-      ctx.fillText("今後の設定はこちらに追加します。", 61, 320);
+      ctx.fillText("ゲーム・演出設定", 61, 270);
+      const visualsEnabled = game.skillVisualsEnabled !== false;
+      this.drawButton(ctx, r.skillVisuals, `スキル演出：${visualsEnabled ? "ON" : "OFF"}`, {
+        fill: visualsEnabled ? "#14a89b" : "#4c5f76",
+        glow: visualsEnabled ? "#7fffe9" : "#71849a",
+        size: 15
+      });
+      const sfxMuted = game.gameAudio?.isMuted?.() === true;
+      this.drawButton(ctx, r.sfxToggle, `効果音 (SFX)：${sfxMuted ? "OFF" : "ON"}`, {
+        fill: sfxMuted ? "#4c5f76" : "#1b87d6",
+        glow: sfxMuted ? "#71849a" : "#85e0ff",
+        size: 15
+      });
+      const cheatEnabled = game.isCheatActive?.() === true;
+      this.drawButton(ctx, r.cheatToggle, `チート：${cheatEnabled ? "ON" : "OFF"}`, {
+        fill: cheatEnabled ? "#d64cff" : "#4c5f76",
+        glow: cheatEnabled ? "#f1a6ff" : "#71849a",
+        size: 14
+      });
+      this.drawButton(ctx, r.cheatSettings, "チート設定", {
+        fill: cheatEnabled ? "#7f55d9" : "#39495d",
+        glow: cheatEnabled ? "#cbb7ff" : "#516277",
+        size: 14,
+        disabled: !cheatEnabled
+      });
     } else if (section === "display") {
       this.drawGlassPanel(ctx, 42, 249, 330, 154, 18, 0.7);
       ctx.fillStyle = "#c9f4ff";
@@ -1845,42 +2263,43 @@ export class UIRenderer {
     ctx.save();
     ctx.globalAlpha = enabled ? 1 : 0.34;
     ctx.shadowBlur = enabled ? 10 : 0;
-    ctx.shadowColor = "#fff27a";
+    ctx.shadowColor = "rgba(255,210,64,0.62)";
     const gradient = ctx.createLinearGradient(rect.x, rect.y, rect.x, rect.y + rect.h);
-    gradient.addColorStop(0, enabled ? "#fff26b" : "#78a7bc");
-    gradient.addColorStop(0.52, enabled ? "#ffb52f" : "#527a91");
-    gradient.addColorStop(1, enabled ? "#e9791c" : "#35566d");
-    makeRoundedRectPath(ctx, rect.x, rect.y, rect.w, rect.h, 15);
+    gradient.addColorStop(0, enabled ? "#fff57a" : "#78a7bc");
+    gradient.addColorStop(0.5, enabled ? "#ffb92e" : "#527a91");
+    gradient.addColorStop(1, enabled ? "#e87812" : "#35566d");
+    makeRoundedRectPath(ctx, rect.x, rect.y, rect.w, rect.h, 13);
     ctx.fillStyle = gradient;
     ctx.fill();
     ctx.shadowBlur = 0;
-    ctx.strokeStyle = enabled ? "#fff8ad" : "#a2c3d0";
-    ctx.lineWidth = 2.5;
+    ctx.strokeStyle = enabled ? "#fff9be" : "#a2c3d0";
+    ctx.lineWidth = 2.2;
     ctx.stroke();
 
     ctx.beginPath();
     if (direction === "left") {
-      ctx.moveTo(centerX + 6, centerY - 12);
-      ctx.lineTo(centerX - 7, centerY);
-      ctx.lineTo(centerX + 6, centerY + 12);
+      ctx.moveTo(centerX + 5, centerY - 11);
+      ctx.lineTo(centerX - 6, centerY);
+      ctx.lineTo(centerX + 5, centerY + 11);
     } else {
-      ctx.moveTo(centerX - 6, centerY - 12);
-      ctx.lineTo(centerX + 7, centerY);
-      ctx.lineTo(centerX - 6, centerY + 12);
+      ctx.moveTo(centerX - 5, centerY - 11);
+      ctx.lineTo(centerX + 6, centerY);
+      ctx.lineTo(centerX - 5, centerY + 11);
     }
     ctx.closePath();
     ctx.fillStyle = "#ffffff";
     ctx.fill();
     ctx.strokeStyle = "rgba(113,68,0,0.42)";
-    ctx.lineWidth = 1.5;
+    ctx.lineWidth = 1.4;
     ctx.stroke();
     ctx.restore();
   }
 
   drawItemScreen(ctx) {
     this.drawSelectionTopBar(ctx);
-    this.drawSelectionShell(ctx, "アイテムセット", "使用するアイテムを選んでね！", 550);
+    this.drawSelectionShell(ctx, "アイテムセット", "使用するアイテムを選んでね！", 554);
 
+    const profile = this.profile();
     const itemRects = this.game.getItemRects();
     const selectedCost = this.game.getSelectedItemCost();
     for (let i = 0; i < itemRects.length; i += 1) {
@@ -1889,81 +2308,121 @@ export class UIRenderer {
       const selected = !!this.game.itemSelection[item.key];
       const locked = this.game.isItemLocked(item.key) && !selected;
       const affordable = !locked && (selected || selectedCost + item.cost <= this.game.coins);
-      this.drawGlassPanel(ctx, rect.x, rect.y, rect.w, rect.h, 19, affordable ? 0.72 : 0.88);
-      this.drawStitchedRoundedRect(ctx, rect.x + 4, rect.y + 4, rect.w - 8, rect.h - 8, 15, selected ? 0.95 : 0.52);
-      if (selected) {
-        ctx.save();
-        ctx.strokeStyle = "#ffe65b";
-        ctx.lineWidth = 4;
-        makeRoundedRectPath(ctx, rect.x, rect.y, rect.w, rect.h, 19);
-        ctx.stroke();
-        ctx.restore();
-      }
+
       ctx.save();
-      ctx.globalAlpha = affordable ? 1 : locked ? 0.35 : 0.45;
+      makeRoundedRectPath(ctx, rect.x, rect.y, rect.w, rect.h, 18);
+      if (selected) {
+        const selGrad = ctx.createLinearGradient(rect.x, rect.y, rect.x, rect.y + rect.h);
+        selGrad.addColorStop(0, "#fff89c");
+        selGrad.addColorStop(0.55, "#ffd93d");
+        selGrad.addColorStop(1, "#f2a914");
+        ctx.fillStyle = selGrad;
+      } else if (profile.useRichSurfaces) {
+        const cardGrad = ctx.createLinearGradient(rect.x, rect.y, rect.x, rect.y + rect.h);
+        cardGrad.addColorStop(0, affordable ? "#238ac8" : "#154672");
+        cardGrad.addColorStop(1, affordable ? "#0f548c" : "#0b2c4e");
+        ctx.fillStyle = cardGrad;
+      } else {
+        ctx.fillStyle = selected ? "#e9b924" : "#124c80";
+      }
+      ctx.fill();
+      if (profile.useRichSurfaces) {
+        makeRoundedRectPath(ctx, rect.x + 3, rect.y + 3, rect.w - 6, rect.h * 0.36, 14);
+        ctx.fillStyle = selected ? "rgba(255,255,255,0.34)" : "rgba(255,255,255,0.14)";
+        ctx.fill();
+      }
+      ctx.strokeStyle = selected ? "#ffffff" : "rgba(155,244,255,0.68)";
+      ctx.lineWidth = selected ? 3.2 : 2;
+      makeRoundedRectPath(ctx, rect.x, rect.y, rect.w, rect.h, 18);
+      ctx.stroke();
+      this.drawStitchedRoundedRect(ctx, rect.x + 4, rect.y + 4, rect.w - 8, rect.h - 8, 14, selected ? 0.85 : 0.45);
+      ctx.restore();
+
+      ctx.save();
+      ctx.globalAlpha = affordable ? 1 : locked ? 0.4 : 0.5;
       ctx.font = '700 28px "Segoe UI Emoji", "Apple Color Emoji", sans-serif';
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
-      ctx.fillText(item.icon, rect.x + rect.w * 0.5, rect.y + 35);
-      ctx.fillStyle = selected ? "#fff39a" : "#ffffff";
-      ctx.font = '900 15px "Trebuchet MS", sans-serif';
-      ctx.fillText(item.label, rect.x + rect.w * 0.5, rect.y + 70);
-      ctx.fillStyle = "#ffdd55";
-      ctx.font = '900 11px "Trebuchet MS", sans-serif';
-      ctx.fillText(item.cost === 0 ? "FREE" : `${formatNumber(item.cost)} COIN`, rect.x + rect.w * 0.5, rect.y + 92);
+      ctx.fillText(item.icon, rect.x + rect.w * 0.5, rect.y + 34);
+      ctx.fillStyle = selected ? "#5b2b00" : "#ffffff";
+      ctx.font = '900 14px "Trebuchet MS", sans-serif';
+      ctx.fillText(item.label, rect.x + rect.w * 0.5, rect.y + 68);
+      ctx.fillStyle = selected ? "#7a3b00" : "#ffe263";
+      ctx.font = '900 10.5px "Trebuchet MS", sans-serif';
+      ctx.fillText(item.cost === 0 ? "FREE" : `${formatNumber(item.cost)} COIN`, rect.x + rect.w * 0.5, rect.y + 88);
       if (selected) {
-        ctx.fillStyle = "#ffe55e";
-        ctx.font = '900 10px "Trebuchet MS", sans-serif';
-        ctx.fillText("選択中", rect.x + rect.w * 0.5, rect.y + 112);
+        makeRoundedRectPath(ctx, rect.x + 12, rect.y + 98, rect.w - 24, 15, 7.5);
+        ctx.fillStyle = "#e64222";
+        ctx.fill();
+        ctx.fillStyle = "#ffffff";
+        ctx.font = '900 9.5px "Trebuchet MS", "Yu Gothic", sans-serif';
+        ctx.fillText("選択中", rect.x + rect.w * 0.5, rect.y + 106);
       } else if (locked) {
-        ctx.fillStyle = "rgba(255,255,255,0.58)";
-        ctx.font = '800 10px "Trebuchet MS", "Yu Gothic", sans-serif';
-        ctx.fillText("同時選択不可", rect.x + rect.w * 0.5, rect.y + 112);
+        ctx.fillStyle = "rgba(255,255,255,0.72)";
+        ctx.font = '800 9.5px "Trebuchet MS", "Yu Gothic", sans-serif';
+        ctx.fillText("同時選択不可", rect.x + rect.w * 0.5, rect.y + 106);
       } else if (!affordable) {
-        ctx.fillStyle = "rgba(255,255,255,0.55)";
-        ctx.font = '800 10px "Trebuchet MS", "Yu Gothic", sans-serif';
-        ctx.fillText("コイン不足", rect.x + rect.w * 0.5, rect.y + 112);
+        ctx.fillStyle = "rgba(255,255,255,0.68)";
+        ctx.font = '800 9.5px "Trebuchet MS", "Yu Gothic", sans-serif';
+        ctx.fillText("コイン不足", rect.x + rect.w * 0.5, rect.y + 106);
       }
       ctx.restore();
     }
 
     const selectedType = TSUM_TYPES[this.game.selectedMyTsumIndex];
-    this.drawGlassPanel(ctx, 34, 486, 346, 70, 20, 0.68);
-    this.drawCharacterBubble(ctx, selectedType, 69, 521, 24, true, this.game.selectedSkillLevel);
+    ctx.save();
+    makeRoundedRectPath(ctx, 30, 486, 354, 72, 20);
+    const barGrad = ctx.createLinearGradient(30, 486, 30, 558);
+    barGrad.addColorStop(0, "#195394");
+    barGrad.addColorStop(1, "#092a59");
+    ctx.fillStyle = barGrad;
+    ctx.fill();
+    ctx.strokeStyle = "#6cebff";
+    ctx.lineWidth = 2.2;
+    ctx.stroke();
+    this.drawStitchedRoundedRect(ctx, 35, 491, 344, 62, 16, 0.45);
+    ctx.restore();
+
+    this.drawCharacterBubble(ctx, selectedType, 68, 522, 24, true, this.game.selectedSkillLevel);
     ctx.save();
     ctx.textAlign = "left";
     ctx.textBaseline = "middle";
     ctx.fillStyle = "#ffffff";
-    ctx.font = '900 13px "Trebuchet MS", "Yu Gothic", sans-serif';
-    ctx.fillText(selectedType.name, 105, 508);
-    ctx.fillStyle = "#56e9ff";
-    ctx.font = '700 10px "Trebuchet MS", "Yu Gothic", sans-serif';
-    ctx.fillText(`スキルLv ${this.game.selectedSkillLevel} ・ ${selectedType.skillName}`, 105, 527);
-    ctx.fillStyle = "#fff0a0";
+    this.drawFitText(ctx, selectedType.name, 104, 507, 266, 14, 11, 900, "left");
+    ctx.fillStyle = "#6fefff";
+    this.drawFitText(ctx, `スキルLv ${this.game.selectedSkillLevel} ・ ${selectedType.skillName}`, 104, 526, 266, 11, 9.5, 700, "left");
+    ctx.fillStyle = "#ffe978";
     ctx.font = '800 11px "Trebuchet MS", "Yu Gothic", sans-serif';
-    ctx.fillText(`選択中 ${formatNumber(selectedCost)} コイン`, 105, 545);
+    ctx.fillText(`使用コイン：${formatNumber(selectedCost)}`, 104, 545);
     ctx.restore();
 
     const qualityProfile = this.profile();
-    this.drawButton(ctx, this.game.getItemsRenderQualityRect(), `軽量化：${qualityProfile.label}`, {
-      fill: qualityProfile.id === "normal" ? "#3e6687" : qualityProfile.id === "light" ? "#168f7e" : "#56606b",
-      glow: qualityProfile.id === "normal" ? "#74b6e8" : "#8affdf",
-      size: 14
+    this.drawGlossyActionButton(ctx, this.game.getItemsRenderQualityRect(), `軽量化：${qualityProfile.label}`, {
+      top: qualityProfile.id === "normal" ? "#3db6e8" : qualityProfile.id === "light" ? "#2ed1b2" : "#6c87a3",
+      mid: qualityProfile.id === "normal" ? "#1c80bd" : qualityProfile.id === "light" ? "#129e88" : "#4b647d",
+      bot: qualityProfile.id === "normal" ? "#0f5388" : qualityProfile.id === "light" ? "#0a6b5f" : "#33475c",
+      border: "#9ff2ff",
+      size: 13
     });
 
-    this.drawButton(ctx, this.game.getItemsBackRect(), "もどる", {
-      fill: "#f0a516",
-      glow: "#ffd34e",
-      textColor: "#6c3d00",
+    this.drawGlossyActionButton(ctx, this.game.getItemsBackRect(), "もどる", {
+      top: "#fff078",
+      mid: "#f6b21a",
+      bot: "#d87d00",
+      border: "#fff8c4",
+      textColor: "#5e3100",
       subtitle: "キャラ選択",
       size: 19
     });
 
-    this.drawButton(ctx, this.game.getItemsPlayRect(), "スタート", {
-      fill: "#f24e70",
-      glow: "#ff93a8",
+    this.drawGlossyActionButton(ctx, this.game.getItemsPlayRect(), "スタート", {
+      top: "#ffc247",
+      mid: "#ff7e17",
+      bot: "#d94a00",
+      border: "#fff0b8",
+      textColor: "#ffffff",
       subtitle: "ゲームをはじめる",
-      size: 25,
+      size: 24,
       disabled: this.game.getSelectedItemCost() > this.game.coins
     });
     if (this.profile().drawDecorations) {
