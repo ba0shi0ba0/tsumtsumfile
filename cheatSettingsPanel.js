@@ -4,8 +4,8 @@ import {
   getSkillCostKey,
   resolveCoronationElsaFreezeRadii,
   settingValueFromSlider
-} from "./cheatSettings.js?v=cheat-settings-5";
-import { SKILL_TABLES, clamp } from "./config.js?v=coin-flights-1";
+} from "./cheatSettings.js";
+import { SKILL_TABLES, clamp } from "./config.js";
 
 function element(tag, className, text = "") {
   const node = document.createElement(tag);

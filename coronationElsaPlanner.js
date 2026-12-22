@@ -8,13 +8,13 @@ import {
   SKILL_TABLES,
   TSUM_RADIUS,
   clamp
-} from "./config.js?v=perfume-alice-target-1";
+} from "./config.js";
 import {
   calculateCorrectedClearCoins,
   calculateEffectiveClearCount,
   getTsumClearWeight
-} from "./bombLogic.js?v=tsum-images-5";
-import { resolveCoronationElsaFreezeRadii } from "./cheatSettings.js?v=cheat-settings-4";
+} from "./bombLogic.js";
+import { resolveCoronationElsaFreezeRadii } from "./cheatSettings.js";
 import { HIGH_BODY_COUNT_BROADPHASE_THRESHOLD } from "./tsumSpatialHash.js";
 
 const CORONATION_ELSA_FREEZE_KIND = "coronationElsa";

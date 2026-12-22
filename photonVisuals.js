@@ -1,5 +1,5 @@
 import { WIDTH, FIELD_TOP, FIELD_BOTTOM, FIELD_CENTER_X } from './config.js';
-import { drawTsumArtwork } from './tsumImages.js?v=render-quality-1';
+import { drawTsumArtwork } from './tsumImages.js';
 import { getLaserWeaveSession, getPhotonPreview, LASER_WEAVE_TUNING } from './laserWeave.js';
 
 const CYAN = '#70efff', WHITE = '#f2fcff', PINK = '#ff7cdb', GOLD = '#ffe6a3';

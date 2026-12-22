@@ -86,12 +86,12 @@ async function bootGame() {
     ? Math.max(0, Math.min(1, requestedLargeTsumChance))
     : undefined;
   const debugImport = params.get("coronationElsaDebug") === "1" || params.get("coronationElsaPerf") === "1" || params.get("liliaDebug") === "1";
-  const gameModuleUrl = debugImport
-    ? `./game.js?t=${encodeURIComponent(params.get("t") || Date.now())}`
-    : "./game.js?v=photon-loom-26";
+  const gameModuleUrl = debugImport && params.get("t")
+    ? `./game.js?t=${encodeURIComponent(params.get("t"))}`
+    : "./game.js";
   const { Game } = await import(gameModuleUrl);
-  const { BattleController } = await import("./battle.js?v=game-feel-1");
-  const { CheatSettingsPanel } = await import("./cheatSettingsPanel.js?v=cheat-settings-5");
+  const { BattleController } = await import("./battle.js");
+  const { CheatSettingsPanel } = await import("./cheatSettingsPanel.js");
   const game = new Game(canvas, {
     role: "player",
     inputEnabled: true,

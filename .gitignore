@@ -1,2 +1,5 @@
-﻿tsumtsumfile/
+tsumtsumfile/
 /artifacts/tdk-v1-1/
+node_modules/
+.pnpm-store/
+.worktrees/

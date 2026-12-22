@@ -1,4 +1,6 @@
 const imageCache = new Map();
+const EMPTY_IMAGES = Object.freeze([]);
+let typeImagesCache = new WeakMap();
 
 function getImage(src) {
   if (!src || typeof Image === "undefined") {
@@ -11,6 +13,35 @@ function getImage(src) {
     imageCache.set(src, image);
   }
   return imageCache.get(src);
+}
+
+function getTypeImages(type) {
+  if (!type || typeof type !== "object") {
+    return EMPTY_IMAGES;
+  }
+  const cached = typeImagesCache.get(type);
+  if (
+    cached
+    && cached.imageSources === type.imageSources
+    && cached.imageSrc === type.imageSrc
+  ) {
+    return cached.images;
+  }
+  let images = EMPTY_IMAGES;
+  if (Array.isArray(type.imageSources) && type.imageSources.length > 0) {
+    images = new Array(type.imageSources.length);
+    for (let i = 0; i < type.imageSources.length; i += 1) {
+      images[i] = getImage(type.imageSources[i]);
+    }
+  } else if (type.imageSrc) {
+    images = [getImage(type.imageSrc)];
+  }
+  typeImagesCache.set(type, {
+    imageSources: type.imageSources,
+    imageSrc: type.imageSrc,
+    images
+  });
+  return images;
 }
 
 function isDrawable(image) {
@@ -57,23 +88,27 @@ export function preloadTsumImages(types, { enabled = true } = {}) {
     return;
   }
   for (const type of types || []) {
-    const sources = type.imageSources || (type.imageSrc ? [type.imageSrc] : []);
-    sources.forEach(getImage);
+    getTypeImages(type);
   }
 }
 
 export function releaseTsumImages() {
   imageCache.clear();
+  typeImagesCache = new WeakMap();
 }
 
 export function drawTsumArtwork(ctx, type, x, y, radius, { fit = "contain", enabled = true } = {}) {
   if (!enabled) {
     return false;
   }
-  const sources = type?.imageSources || (type?.imageSrc ? [type.imageSrc] : []);
-  const images = sources.map(getImage);
-  if (images.length === 0 || images.some((image) => !isDrawable(image))) {
+  const images = getTypeImages(type);
+  if (images.length === 0) {
     return false;
+  }
+  for (let i = 0; i < images.length; i += 1) {
+    if (!isDrawable(images[i])) {
+      return false;
+    }
   }
 
   ctx.save();

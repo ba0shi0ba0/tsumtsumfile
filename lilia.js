@@ -4,8 +4,8 @@ import {
   FIELD_RADIUS_X,
   FIELD_RADIUS_Y,
   TSUM_RADIUS
-} from "./config.js?v=perfume-alice-target-1";
-import { collectIdsAlongPolyline, collectIdsInCircles } from "./clearGeometry.js?v=tsum-images-5";
+} from "./config.js";
+import { collectIdsAlongPolyline, collectIdsInCircles } from "./clearGeometry.js";
 
 export const LILIA_TYPE_ID = "liliaVanrouge";
 export const LILIA_CHAIN_TYPE = Object.freeze({

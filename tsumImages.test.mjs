@@ -110,3 +110,39 @@ test("disabled artwork neither creates images nor issues draw calls", () => {
     releaseTsumImages();
   }
 });
+
+test("repeated artwork draws reuse cached image lookups and reset cleanly on release", () => {
+  releaseTsumImages();
+  let imageCreations = 0;
+  let drawCalls = 0;
+  const OriginalImage = globalThis.Image;
+  globalThis.Image = class {
+    constructor() {
+      imageCreations += 1;
+      this.complete = true;
+      this.naturalWidth = 128;
+      this.naturalHeight = 128;
+    }
+  };
+  const ctx = {
+    save() {},
+    restore() {},
+    drawImage() {
+      drawCalls += 1;
+    }
+  };
+  const type = { imageSrc: "cached.png" };
+  try {
+    assert.equal(drawTsumArtwork(ctx, type, 10, 20, 24), true);
+    assert.equal(drawTsumArtwork(ctx, type, 30, 40, 24), true);
+    assert.equal(imageCreations, 1);
+    assert.equal(drawCalls, 2);
+
+    releaseTsumImages();
+    assert.equal(drawTsumArtwork(ctx, type, 10, 20, 24), true);
+    assert.equal(imageCreations, 2);
+  } finally {
+    globalThis.Image = OriginalImage;
+    releaseTsumImages();
+  }
+});

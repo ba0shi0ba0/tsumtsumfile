@@ -63,6 +63,16 @@ export const TSUM_PHYSICS_TUNING = Object.freeze({
       softenA: true,
       softenB: false
     }),
+    bombTsum: freezeMaterial({
+      kind: "tsum-bomb",
+      targetDistanceRatio: 0.99,
+      emergencyDistanceRatio: 0.92,
+      positionCorrection: 0.42,
+      restitution: 0.08,
+      friction: 0.14,
+      softenA: false,
+      softenB: true
+    }),
     bombBomb: freezeMaterial({
       kind: "bomb-bomb",
       targetDistanceRatio: 1,
@@ -157,7 +167,10 @@ export function getContactMaterial(a, b, tuning = TSUM_PHYSICS_TUNING) {
   if (a?.isBomb && b?.isBomb) return tuning.materials.bombBomb;
   if (a?.isBomb || b?.isBomb) {
     const base = tuning.materials.tsumBomb;
-    return a?.isBomb ? { ...base, softenA: false, softenB: true } : base;
+    if (a?.isBomb) {
+      return tuning.materials.bombTsum || { ...base, softenA: false, softenB: true };
+    }
+    return base;
   }
   return tuning.materials.tsumTsum;
 }

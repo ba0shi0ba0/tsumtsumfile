@@ -36,23 +36,23 @@ import {
   makeEllipsePath,
   drawGlossButton,
   drawStarPath
-} from './config.js?v=coin-flights-1';
-import { drawLiliaBat } from './lilia.js?v=tsum-images-8';
-import { drawFinalBattleHookOverlay } from './finalBattleHook.js?v=final-battle-hook-1';
-import { drawDopaBackdrop, drawDopaForeground } from './dopa.js?v=dopa-1';
-import { drawLaserWeave, getLaserWeaveSession, isLaserWeaveFiring } from './laserWeave.js?v=photon-loom-26';
-import { drawTsumArtwork, preloadTsumImages } from './tsumImages.js?v=render-quality-1';
-import { drawSkillPresentation, drawSkillSecondaryVisual } from './skillPresentationVisuals.js?v=render-quality-1';
+} from './config.js';
+import { drawLiliaBat } from './lilia.js';
+import { drawFinalBattleHookOverlay } from './finalBattleHook.js';
+import { drawDopaBackdrop, drawDopaForeground } from './dopa.js';
+import { drawLaserWeave, getLaserWeaveSession, isLaserWeaveFiring } from './laserWeave.js';
+import { drawTsumArtwork, preloadTsumImages } from './tsumImages.js';
+import { drawSkillPresentation, drawSkillSecondaryVisual } from './skillPresentationVisuals.js';
 import {
   getSkillActiveThemeId,
   resolveSkillActiveVisualFrame,
   drawSkillActiveBackdrop,
   drawSkillActiveFieldBackground,
   drawSkillActiveForeground
-} from './skillActiveVisuals.js?v=skill-active-1';
-import { drawGameFeelField, drawGameFeelHud } from './gameFeel.js?v=game-feel-1';
-import { sampleCoinFlight } from './coinFlights.js?v=coin-flights-1';
-import { ADVANCED_SETTINGS_RECTS, DEBUG_ENTRIES, isChainTelemetryEnabled, orderDebugEntries } from './advancedSettings.js?v=advanced-settings-1';
+} from './skillActiveVisuals.js';
+import { drawGameFeelField, drawGameFeelHud } from './gameFeel.js';
+import { sampleCoinFlight } from './coinFlights.js';
+import { ADVANCED_SETTINGS_RECTS, DEBUG_ENTRIES, isChainTelemetryEnabled, orderDebugEntries } from './advancedSettings.js';
 
 let sharedFeltTexture = null;
 
@@ -65,6 +65,24 @@ export class UIRenderer {
     preloadTsumImages(TSUM_TYPES, { enabled: this.profile().drawArtwork });
     this.activeSkillVisualTransition = null;
     this.currentActiveSkillVisualFrame = null;
+    this.gradientCaches = new WeakMap();
+  }
+
+  getCachedGradient(ctx, key, factory) {
+    if (!ctx || typeof ctx !== "object") {
+      return factory(ctx);
+    }
+    let cache = this.gradientCaches.get(ctx);
+    if (!cache) {
+      cache = new Map();
+      this.gradientCaches.set(ctx, cache);
+    }
+    if (cache.has(key)) {
+      return cache.get(key);
+    }
+    const gradient = factory(ctx);
+    cache.set(key, gradient);
+    return gradient;
   }
 
   onRenderQualityChanged() {
@@ -389,13 +407,15 @@ export class UIRenderer {
     ctx.closePath();
     ctx.clip();
     if (profile.useRichSurfaces) {
-      const fillGrad = ctx.createLinearGradient(0, FIELD_TOP - 8, 0, FIELD_BOTTOM + 10);
-      fillGrad.addColorStop(0, "#315E91");
-      fillGrad.addColorStop(0.14, "#183F74");
-      fillGrad.addColorStop(0.48, "#0B285E");
-      fillGrad.addColorStop(0.84, "#071E50");
-      fillGrad.addColorStop(1, "#092C67");
-      ctx.fillStyle = fillGrad;
+      ctx.fillStyle = this.getCachedGradient(ctx, "fieldFill", (context) => {
+        const fillGrad = context.createLinearGradient(0, FIELD_TOP - 8, 0, FIELD_BOTTOM + 10);
+        fillGrad.addColorStop(0, "#315E91");
+        fillGrad.addColorStop(0.14, "#183F74");
+        fillGrad.addColorStop(0.48, "#0B285E");
+        fillGrad.addColorStop(0.84, "#071E50");
+        fillGrad.addColorStop(1, "#092C67");
+        return fillGrad;
+      });
     } else {
       ctx.fillStyle = "#10284f";
     }
@@ -403,11 +423,13 @@ export class UIRenderer {
 
     if (profile.drawDecorations) {
       ctx.save();
-      const innerShade = ctx.createRadialGradient(FIELD_CENTER_X, FIELD_TOP + 70, 18, FIELD_CENTER_X, (FIELD_TOP + FIELD_BOTTOM) * 0.54, FIELD_HEIGHT * 0.82);
-      innerShade.addColorStop(0, "rgba(144,235,255,0.16)");
-      innerShade.addColorStop(0.34, "rgba(68,183,230,0.03)");
-      innerShade.addColorStop(1, "rgba(0,5,34,0.42)");
-      ctx.fillStyle = innerShade;
+      ctx.fillStyle = this.getCachedGradient(ctx, "fieldInnerShade", (context) => {
+        const innerShade = context.createRadialGradient(FIELD_CENTER_X, FIELD_TOP + 70, 18, FIELD_CENTER_X, (FIELD_TOP + FIELD_BOTTOM) * 0.54, FIELD_HEIGHT * 0.82);
+        innerShade.addColorStop(0, "rgba(144,235,255,0.16)");
+        innerShade.addColorStop(0.34, "rgba(68,183,230,0.03)");
+        innerShade.addColorStop(1, "rgba(0,5,34,0.42)");
+        return innerShade;
+      });
       ctx.fillRect(0, FIELD_TOP - 10, WIDTH, FIELD_HEIGHT + 22);
       ctx.restore();
     }
@@ -422,12 +444,14 @@ export class UIRenderer {
 
     if (profile.drawDecorations) {
       ctx.save();
-      const sideShade = ctx.createLinearGradient(0, 0, WIDTH, 0);
-      sideShade.addColorStop(0, "rgba(0,8,34,0.24)");
-      sideShade.addColorStop(0.16, "rgba(0,40,92,0.04)");
-      sideShade.addColorStop(0.84, "rgba(0,40,92,0.04)");
-      sideShade.addColorStop(1, "rgba(0,8,34,0.24)");
-      ctx.fillStyle = sideShade;
+      ctx.fillStyle = this.getCachedGradient(ctx, "fieldSideShade", (context) => {
+        const sideShade = context.createLinearGradient(0, 0, WIDTH, 0);
+        sideShade.addColorStop(0, "rgba(0,8,34,0.24)");
+        sideShade.addColorStop(0.16, "rgba(0,40,92,0.04)");
+        sideShade.addColorStop(0.84, "rgba(0,40,92,0.04)");
+        sideShade.addColorStop(1, "rgba(0,8,34,0.24)");
+        return sideShade;
+      });
       ctx.fillRect(0, FIELD_TOP - 10, WIDTH, FIELD_HEIGHT + 22);
       ctx.restore();
     }
@@ -485,12 +509,14 @@ export class UIRenderer {
     ctx.shadowBlur = 14;
     ctx.shadowOffsetY = 5;
     ctx.shadowColor = "rgba(0,74,135,0.36)";
-    const timerGrad = ctx.createRadialGradient(timerX - 10, timerY - 12, 4, timerX, timerY, timerRadius);
-    timerGrad.addColorStop(0, "#F8FFFF");
-    timerGrad.addColorStop(0.25, "#89F7FF");
-    timerGrad.addColorStop(0.7, "#19B9DE");
-    timerGrad.addColorStop(1, "#0572B4");
-    ctx.fillStyle = timerGrad;
+    ctx.fillStyle = this.getCachedGradient(ctx, "hudTimer", (context) => {
+      const timerGrad = context.createRadialGradient(timerX - 10, timerY - 12, 4, timerX, timerY, timerRadius);
+      timerGrad.addColorStop(0, "#F8FFFF");
+      timerGrad.addColorStop(0.25, "#89F7FF");
+      timerGrad.addColorStop(0.7, "#19B9DE");
+      timerGrad.addColorStop(1, "#0572B4");
+      return timerGrad;
+    });
     ctx.beginPath();
     ctx.arc(timerX, timerY, timerRadius, 0, Math.PI * 2);
     ctx.fill();
@@ -527,11 +553,13 @@ export class UIRenderer {
     ctx.shadowOffsetY = 3;
     ctx.shadowColor = "rgba(0,49,112,0.34)";
     makeRoundedRectPath(ctx, scoreX, scoreY, scoreW, scoreH, scoreH * 0.5);
-    const scoreGrad = ctx.createLinearGradient(scoreX, scoreY, scoreX, scoreY + scoreH);
-    scoreGrad.addColorStop(0, "rgba(88,151,220,0.92)");
-    scoreGrad.addColorStop(0.45, "rgba(25,78,162,0.9)");
-    scoreGrad.addColorStop(1, "rgba(16,46,116,0.94)");
-    ctx.fillStyle = scoreGrad;
+    ctx.fillStyle = this.getCachedGradient(ctx, "hudScorePanel", (context) => {
+      const scoreGrad = context.createLinearGradient(scoreX, scoreY, scoreX, scoreY + scoreH);
+      scoreGrad.addColorStop(0, "rgba(88,151,220,0.92)");
+      scoreGrad.addColorStop(0.45, "rgba(25,78,162,0.9)");
+      scoreGrad.addColorStop(1, "rgba(16,46,116,0.94)");
+      return scoreGrad;
+    });
     ctx.fill();
     ctx.shadowBlur = 0;
     ctx.lineWidth = 2;
@@ -564,22 +592,26 @@ export class UIRenderer {
     ctx.shadowOffsetY = 2;
     ctx.shadowColor = "rgba(0,61,118,0.24)";
     makeRoundedRectPath(ctx, coinX, coinY, coinW, coinH, coinH * 0.5);
-    const coinPanelGrad = ctx.createLinearGradient(coinX, coinY, coinX, coinY + coinH);
-    coinPanelGrad.addColorStop(0, "rgba(58,174,213,0.84)");
-    coinPanelGrad.addColorStop(0.55, "rgba(14,114,166,0.9)");
-    coinPanelGrad.addColorStop(1, "rgba(6,76,128,0.94)");
-    ctx.fillStyle = coinPanelGrad;
+    ctx.fillStyle = this.getCachedGradient(ctx, "hudCoinPanel", (context) => {
+      const coinPanelGrad = context.createLinearGradient(coinX, coinY, coinX, coinY + coinH);
+      coinPanelGrad.addColorStop(0, "rgba(58,174,213,0.84)");
+      coinPanelGrad.addColorStop(0.55, "rgba(14,114,166,0.9)");
+      coinPanelGrad.addColorStop(1, "rgba(6,76,128,0.94)");
+      return coinPanelGrad;
+    });
     ctx.fill();
     ctx.shadowBlur = 0;
     ctx.strokeStyle = "rgba(204,252,255,0.3)";
     ctx.lineWidth = 1;
     ctx.stroke();
     this.drawStitchedRoundedRect(ctx, coinX + 4, coinY + 3, coinW - 8, coinH - 6, (coinH - 6) * 0.5, 0.38);
-    const coinGrad = ctx.createRadialGradient(COIN_HUD_ICON_CENTER.x, COIN_HUD_ICON_CENTER.y, 2, COIN_HUD_ICON_CENTER.x, COIN_HUD_ICON_CENTER.y, 11);
-    coinGrad.addColorStop(0, "#fff4a8");
-    coinGrad.addColorStop(0.55, "#FFD700");
-    coinGrad.addColorStop(1, "#FFA500");
-    ctx.fillStyle = coinGrad;
+    ctx.fillStyle = this.getCachedGradient(ctx, "hudCoinIcon", (context) => {
+      const coinGrad = context.createRadialGradient(COIN_HUD_ICON_CENTER.x, COIN_HUD_ICON_CENTER.y, 2, COIN_HUD_ICON_CENTER.x, COIN_HUD_ICON_CENTER.y, 11);
+      coinGrad.addColorStop(0, "#fff4a8");
+      coinGrad.addColorStop(0.55, "#FFD700");
+      coinGrad.addColorStop(1, "#FFA500");
+      return coinGrad;
+    });
     ctx.beginPath();
     ctx.arc(COIN_HUD_ICON_CENTER.x, COIN_HUD_ICON_CENTER.y, 11, 0, Math.PI * 2);
     ctx.fill();
@@ -880,12 +912,14 @@ export class UIRenderer {
     ctx.scale(skillPop, skillPop);
     ctx.shadowBlur = skillReady ? pulse : 10;
     ctx.shadowColor = skillReady ? "#fff06f" : "rgba(0,51,113,0.44)";
-    const skillGrad = ctx.createLinearGradient(0, -skillRadius, 0, skillRadius);
-    skillGrad.addColorStop(0, "#5C92DA");
-    skillGrad.addColorStop(0.34, "#2D63B4");
-    skillGrad.addColorStop(0.72, "#173D8E");
-    skillGrad.addColorStop(1, "#10245E");
-    ctx.fillStyle = skillGrad;
+    ctx.fillStyle = this.getCachedGradient(ctx, `skillButtonBase:${skillRadius}`, (context) => {
+      const skillGrad = context.createLinearGradient(0, -skillRadius, 0, skillRadius);
+      skillGrad.addColorStop(0, "#5C92DA");
+      skillGrad.addColorStop(0.34, "#2D63B4");
+      skillGrad.addColorStop(0.72, "#173D8E");
+      skillGrad.addColorStop(1, "#10245E");
+      return skillGrad;
+    });
     ctx.beginPath();
     ctx.arc(0, 0, skillRadius, 0, Math.PI * 2);
     ctx.fill();
@@ -893,10 +927,13 @@ export class UIRenderer {
     if (judyNickGaugeInfo) {
       this.drawJudyNickSkillButtonGauge(ctx, skillRadius - 4);
     } else if (skillProgress > 0) {
-      const gaugeGrad = ctx.createRadialGradient(-8, -10, 4, 0, 0, skillRadius);
-      gaugeGrad.addColorStop(0, skillReady ? "#fff5a8" : "#e8ffff");
-      gaugeGrad.addColorStop(1, skillReady ? "#ffbf3d" : "#4fc8ff");
-      ctx.fillStyle = gaugeGrad;
+      const gaugeKey = skillReady ? `skillGaugeReady:${skillRadius}` : `skillGaugeCharging:${skillRadius}`;
+      ctx.fillStyle = this.getCachedGradient(ctx, gaugeKey, (context) => {
+        const gaugeGrad = context.createRadialGradient(-8, -10, 4, 0, 0, skillRadius);
+        gaugeGrad.addColorStop(0, skillReady ? "#fff5a8" : "#e8ffff");
+        gaugeGrad.addColorStop(1, skillReady ? "#ffbf3d" : "#4fc8ff");
+        return gaugeGrad;
+      });
       ctx.beginPath();
       ctx.moveTo(0, 0);
       ctx.arc(0, 0, skillRadius - 4, -Math.PI / 2, -Math.PI / 2 + skillProgress * Math.PI * 2);

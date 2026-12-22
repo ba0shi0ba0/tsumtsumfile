@@ -7,7 +7,7 @@ import {
   FIELD_CENTER_X,
   FIELD_CENTER_Y,
   clamp
-} from './config.js?v=skill-active-1';
+} from './config.js';
 
 const FIELD_HEIGHT = FIELD_BOTTOM - FIELD_TOP;
 export const SKILL_ACTIVE_FADE_IN_MS = 150;

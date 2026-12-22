@@ -51,10 +51,10 @@ import {
   rectContains,
   pointInCircle,
   drawStarPath
-} from './config.js?v=coin-flights-1';
+} from './config.js';
 
-import { UIRenderer } from './ui.js?v=laser-weave-4';
-import { JudyNickGaugeManager, registerJudyNickSkill, resolveJudyNickActivationMode } from './judyNick.js?v=skill-visuals-1';
+import { UIRenderer } from './ui.js';
+import { JudyNickGaugeManager, registerJudyNickSkill, resolveJudyNickActivationMode } from './judyNick.js';
 import {
   LILIA_CHAIN_TYPE,
   LILIA_COIN_CORRECTION,
@@ -64,22 +64,22 @@ import {
   drawLiliaBat,
   isLiliaBatNode,
   registerLiliaSkill
-} from './lilia.js?v=tsum-images-8';
+} from './lilia.js';
 import {
   FINAL_BATTLE_HOOK_PHASE,
   FINAL_BATTLE_HOOK_TYPE_ID,
   registerFinalBattleHookSkill
-} from './finalBattleHook.js?v=final-battle-hook-1';
-import { drawTsumArtwork, preloadTsumImages, releaseTsumImages } from './tsumImages.js?v=render-quality-1';
+} from './finalBattleHook.js';
+import { drawTsumArtwork, preloadTsumImages, releaseTsumImages } from './tsumImages.js';
 import {
   clampDevicePixelRatio,
   getNextRenderQualityMode,
   getRenderQualityProfile,
   normalizeRenderQualityMode,
   shouldRenderForQuality
-} from './renderQuality.js?v=game-feel-1';
-import { isSkillActiveVisualSupported } from './skillActiveVisuals.js?v=skill-active-1';
-import { areBoardTypesColorCompatible } from './boardTypeSelection.js?v=tsum-images-5';
+} from './renderQuality.js';
+import { isSkillActiveVisualSupported } from './skillActiveVisuals.js';
+import { areBoardTypesColorCompatible } from './boardTypeSelection.js';
 import {
   CHEAT_SPECIAL,
   DEFAULT_CHEAT_SETTINGS,
@@ -90,7 +90,7 @@ import {
   parseCoinCorrectionType,
   reconcileGaugeCharge,
   resolveSkillCost
-} from './cheatSettings.js?v=cheat-settings-5';
+} from './cheatSettings.js';
 import {
   DEFAULT_LARGE_TSUM_SPAWN_CHANCE,
   LARGE_TSUM_CLEAR_WEIGHT,
@@ -105,20 +105,20 @@ import {
   getTsumSkillChargeWeight,
   resolveBombGeneration,
   shouldSpawnLargeTsum
-} from './bombLogic.js?v=tsum-images-5';
+} from './bombLogic.js';
 import {
   COIN_FLIGHT_DIAMETER_RATIO,
   advanceCoinFlight,
   buildCoinFlightAwardPlan,
   createCoinFlight
-} from './coinFlights.js?v=coin-flights-1';
-import { SKILL_TIMING_TABLE, getGameplayClockDelta, resolveGameplayPauseState } from './gameplayTiming.js?v=skill-timing-3';
+} from './coinFlights.js';
+import { SKILL_TIMING_TABLE, getGameplayClockDelta, resolveGameplayPauseState } from './gameplayTiming.js';
 import {
   beginBodyRemovalState,
   isBodyOccupying,
   isBodyPhysicsActive,
   isBodyVisible
-} from './bodyLifecycle.js?v=ghost-tsum-1';
+} from './bodyLifecycle.js';
 import {
   CORONATION_ELSA_PLANNER_CONFIG,
   buildCoronationElsaPlannerAdjacency,
@@ -132,7 +132,7 @@ import {
   profileCoronationElsaPlanner,
   solveCoronationElsaStrongestModePlan,
   simulateCoronationElsaFreeze
-} from './coronationElsaPlanner.js?v=coronation-elsa-high-body-1';
+} from './coronationElsaPlanner.js';
 import {
   STRONGEST_MODE_CORONATION_ELSA_BOARD_TRACE_READINESS_WAIT_REASON,
   STRONGEST_MODE_CORONATION_ELSA_PRE_TAP_SETTLE_WAIT_REASON,
@@ -141,7 +141,7 @@ import {
   evaluateCoronationElsaSettleOpportunity,
   shouldTapStrongestModeCoronationElsaCompletedIce,
   shouldUseStrongestModeFeverBombCancel
-} from './strongestModeLogic.js?v=coronation-elsa-final-trace-settle-2';
+} from './strongestModeLogic.js';
 import {
   TSUM_PHYSICS_TUNING,
   beginTsumPhysicsStep,
@@ -159,16 +159,16 @@ import {
   updateTsumVisualPhysicsState,
   wakePhysicsBody,
   wakeSupportedBodies
-} from './tsumPhysics.js?v=hybrid-physics-1';
+} from './tsumPhysics.js';
 import {
   StableTsumSpatialHash,
   shouldUseHighBodyCountBroadphase
-} from './tsumSpatialHash.js?v=high-body-count-1';
-import { GameFeelController, calculateVisualChainCount } from './gameFeel.js?v=game-feel-1';
-import { CHAIN_INPUT_TUNING, collectSegmentCandidates, shouldArmBacktrack, shouldBacktrack } from './chainInput.js?v=segment-chain-2';
-import { ChainTelemetry } from './chainTelemetry.js?v=advanced-settings-2';
-import { DOPA_TUNING, completeDopaFlight, getDopaCoinTable, registerDopaSkill, resetDopa } from './dopa.js?v=dopa-1';
-import { registerLaserWeaveSkill, getLaserWeaveSession, isLaserWeaveFiring, isLaserWeaveHeld, resetLaserWeave, updateLaserWeaveVisuals, updateLaserWeaveGameplay, finishLaserWeaveAtTimeUp, LASER_WEAVE_TUNING, unlockLaserWeaveAudio } from './laserWeave.js?v=photon-loom-26';
+} from './tsumSpatialHash.js';
+import { GameFeelController, calculateVisualChainCount } from './gameFeel.js';
+import { CHAIN_INPUT_TUNING, collectSegmentCandidates, shouldArmBacktrack, shouldBacktrack } from './chainInput.js';
+import { ChainTelemetry } from './chainTelemetry.js';
+import { DOPA_TUNING, completeDopaFlight, getDopaCoinTable, registerDopaSkill, resetDopa } from './dopa.js';
+import { registerLaserWeaveSkill, getLaserWeaveSession, isLaserWeaveFiring, isLaserWeaveHeld, resetLaserWeave, updateLaserWeaveVisuals, updateLaserWeaveGameplay, finishLaserWeaveAtTimeUp, LASER_WEAVE_TUNING, unlockLaserWeaveAudio } from './laserWeave.js';
 import {
   ADVANCED_SETTINGS_RECTS,
   DEBUG_ENTRIES,
@@ -176,7 +176,7 @@ import {
   orderDebugEntries,
   saveAdvancedSettings,
   isChainTelemetryEnabled
-} from './advancedSettings.js?v=advanced-settings-1';
+} from './advancedSettings.js';
 
 const TITLE_TSUMS_PER_PAGE = 10;
 const JUDY_NICK_MOVING_FREEZE_KIND = "judyNickMovingIce";
@@ -3464,11 +3464,14 @@ class Game {
       this.bindEvents();
     }
     this.skillSystem.configure(this.myTsum, this.selectedSkillLevel);
+    this._destroyed = false;
+    this._rafId = null;
+    this._onResize = () => this.updateCanvasSize();
     // setup high-DPI canvas scaling
     this.updateCanvasSize();
-    window.addEventListener('resize', () => this.updateCanvasSize());
+    window.addEventListener('resize', this._onResize);
     if (!this.managedLoop) {
-      requestAnimationFrame((ts) => this.loop(ts));
+      this._rafId = requestAnimationFrame((ts) => this.loop(ts));
     }
     if (this.role === "player") {
       this.startStrongestAutoStartIfRequested();
@@ -3520,11 +3523,13 @@ class Game {
   }
 
   bindEvents() {
-    this.canvas.addEventListener("pointerdown", (event) => this.onPointerDown(event));
-    this.canvas.addEventListener("pointermove", (event) => this.onPointerMove(event));
-    this.canvas.addEventListener("pointerup", (event) => this.onPointerUp(event));
-    this.canvas.addEventListener("pointercancel", (event) => this.onPointerUp(event));
-    document.addEventListener("keydown", (event) => {
+    if (this._eventsBound) {
+      return;
+    }
+    this._onPointerDown = (event) => this.onPointerDown(event);
+    this._onPointerMove = (event) => this.onPointerMove(event);
+    this._onPointerUp = (event) => this.onPointerUp(event);
+    this._onKeyDown = (event) => {
       if (event.code === "Space" || event.key === " ") {
         unlockLaserWeaveAudio(this);
         event.preventDefault();
@@ -3532,7 +3537,42 @@ class Game {
           this.attemptSkillActivation(true);
         }
       }
-    });
+    };
+    this.canvas.addEventListener("pointerdown", this._onPointerDown);
+    this.canvas.addEventListener("pointermove", this._onPointerMove);
+    this.canvas.addEventListener("pointerup", this._onPointerUp);
+    this.canvas.addEventListener("pointercancel", this._onPointerUp);
+    document.addEventListener("keydown", this._onKeyDown);
+    this._eventsBound = true;
+  }
+
+  destroy() {
+    if (this._destroyed) {
+      return;
+    }
+    this._destroyed = true;
+    if (this._rafId !== null && typeof cancelAnimationFrame === "function") {
+      cancelAnimationFrame(this._rafId);
+      this._rafId = null;
+    }
+    if (this._onResize && typeof window !== "undefined") {
+      window.removeEventListener?.("resize", this._onResize);
+      this._onResize = null;
+    }
+    if (this._eventsBound) {
+      this.canvas?.removeEventListener?.("pointerdown", this._onPointerDown);
+      this.canvas?.removeEventListener?.("pointermove", this._onPointerMove);
+      this.canvas?.removeEventListener?.("pointerup", this._onPointerUp);
+      this.canvas?.removeEventListener?.("pointercancel", this._onPointerUp);
+      if (typeof document !== "undefined") {
+        document.removeEventListener?.("keydown", this._onKeyDown);
+      }
+      this._onPointerDown = null;
+      this._onPointerMove = null;
+      this._onPointerUp = null;
+      this._onKeyDown = null;
+      this._eventsBound = false;
+    }
   }
 
   loadSave() {
@@ -4108,6 +4148,12 @@ class Game {
       });
     } catch (error) {
       console.warn("[AI LEARNING] save failed", error);
+    }
+  }
+
+  debugLog(...args) {
+    if (this.gameplayDebugLogs) {
+      console.log(...args);
     }
   }
 
@@ -5380,11 +5426,16 @@ class Game {
   }
 
   loop(timestamp) {
+    if (this._destroyed) {
+      return;
+    }
     this.chainTelemetry?.frame(timestamp);
     const dt = Math.min((timestamp - this.lastFrame) / 1000, 0.05);
     this.lastFrame = timestamp;
     this.tick(dt, true);
-    requestAnimationFrame((ts) => this.loop(ts));
+    if (!this._destroyed) {
+      this._rafId = requestAnimationFrame((ts) => this.loop(ts));
+    }
   }
 
 // (skill helpers moved to the end of the file)
@@ -5978,7 +6029,7 @@ class Game {
     }
     if (rectContains(this.getItemsPlayRect(), pos.x, pos.y)) {
       if (this.getSelectedItemCost() <= this.coins) {
-        console.log('プレイボタンクリック - アイテル選択:', this.itemSelection);
+        this.debugLog?.('プレイボタンクリック - アイテム選択:', this.itemSelection);
         if (this.battleController) {
           this.battleController.startSelectedMode();
         } else {
@@ -5999,21 +6050,21 @@ class Game {
       } else if (item.key === "reduce3") {
         this.itemSelection.reduce = false;
       }
-      console.log(`アイテルクリック: ${item.key}, 既選択: ${already}, locked: ${this.isItemLocked(item.key)}, cost: ${item.cost}`);
+      this.debugLog?.(`アイテムクリック: ${item.key}, 既選択: ${already}, locked: ${this.isItemLocked(item.key)}, cost: ${item.cost}`);
       if (already) {
         this.itemSelection[item.key] = false;
-        console.log(`${item.key} を未選択に`);
+        this.debugLog?.(`${item.key} を未選択に`);
         return;
       }
       if (this.isItemLocked(item.key)) {
-        console.log(`${item.key} はロックされています`);
+        this.debugLog?.(`${item.key} はロックされています`);
         return;
       }
       if (this.getSelectedItemCost() + item.cost <= this.coins) {
         this.itemSelection[item.key] = true;
-        console.log(`${item.key} を選択しました。更新後のアイテル:`, this.itemSelection);
+        this.debugLog?.(`${item.key} を選択しました。更新後のアイテム:`, this.itemSelection);
       } else {
-        console.log(`${item.key} はコストが足りません。必要: ${item.cost}, 現在のコスト: ${this.getSelectedItemCost()}, 所持: ${this.coins}`);
+        this.debugLog?.(`${item.key} はコストが足りません。必要: ${item.cost}, 現在のコスト: ${this.getSelectedItemCost()}, 所持: ${this.coins}`);
       }
       return;
     }
@@ -11083,10 +11134,10 @@ class Game {
     this.itemSelection = this.normalizeItemSelection();
     const cost = options.skipCost ? 0 : this.getSelectedItemCost();
     this.activeItems = { ...this.itemSelection };
-    console.log('=== startGame() 開始 ===');
-    console.log('activeItems:', this.activeItems);
-    console.log('itemSelection:', this.itemSelection);
-    console.log('selectedアイテルコスト:', cost);
+    this.debugLog?.('=== startGame() 開始 ===');
+    this.debugLog?.('activeItems:', this.activeItems);
+    this.debugLog?.('itemSelection:', this.itemSelection);
+    this.debugLog?.('selectedアイテムコスト:', cost);
     if (this.persistenceEnabled) {
       this.coins -= cost;
     }
@@ -11166,7 +11217,7 @@ class Game {
     const boardTypeLimit = this.getBoardTypeLimit(this.activeItems);
     this.availableTypes = this.getBoardTypes(boardTypeLimit);
     this.currentWeights = this.getBoardWeights(this.availableTypes.length);
-    console.log('board types:', this.availableTypes.map((type) => type.id), 'count:', this.availableTypes.length);
+    this.debugLog?.('board types:', this.availableTypes.map((type) => type.id), 'count:', this.availableTypes.length);
 
     if (!this.isCheatActive()) {
       this.populateField();
@@ -13123,13 +13174,25 @@ class Game {
     }
 
     for (let iter = 0; iter < TSUM_PHYSICS_TUNING.emergencyProjectionIterations; iter += 1) {
+      let projected = false;
       forEachContactPair((a, b, first, second) => {
         contactOptions.radiusA = contactRadii[first];
         contactOptions.radiusB = contactRadii[second];
-        enforceEmergencyContactMinimum(a, b, contactOptions);
+        if (enforceEmergencyContactMinimum(a, b, contactOptions) > 0) {
+          projected = true;
+        }
       });
+      let boundaryAdjusted = false;
       for (const body of activeBodies) {
+        const prevX = body.x;
+        const prevY = body.y;
         this.resolveFieldBoundary(body, { soft: true, locked: isLocked(body) });
+        if (body.x !== prevX || body.y !== prevY) {
+          boundaryAdjusted = true;
+        }
+      }
+      if (!projected && !boundaryAdjusted) {
+        break;
       }
     }
 
@@ -13350,7 +13413,7 @@ class Game {
       })
       : table[clampedCount];
     const baseCoins = COIN_CORRECTION_TABLE['correction_0'][clampedCount] || 0;
-    console.log(`[COIN] Tsum=${tsumType.id} Clears=${clearCount} Type=${correctionType} → Coins=${coins} (base=${baseCoins})`);
+    this.debugLog?.(`[COIN] Tsum=${tsumType.id} Clears=${clearCount} Type=${correctionType} → Coins=${coins} (base=${baseCoins})`);
     return coins;
   }
 
@@ -13548,7 +13611,7 @@ class Game {
     if (this.persistenceEnabled) {
       this.coins += finalCoins;
     }
-    console.log(`[FINISH] Score=${finalScore} BaseCoins=${baseCoins} Multiplier=${coinMultiplier} Final=${finalCoins} TotalCoins=${this.coins}`);
+    this.debugLog?.(`[FINISH] Score=${finalScore} BaseCoins=${baseCoins} Multiplier=${coinMultiplier} Final=${finalCoins} TotalCoins=${this.coins}`);
     if (this.persistenceEnabled && this.saveProgress) this.saveProgress();
     this.resultStats = {
       finalScore,

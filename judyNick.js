@@ -1,5 +1,5 @@
-import { SKILL_TABLES, TSUM_TYPES, clamp } from "./config.js?v=perfume-alice-target-1";
-import { reconcileGaugeCharge } from "./cheatSettings.js?v=cheat-settings-1";
+import { SKILL_TABLES, TSUM_TYPES, clamp } from "./config.js";
+import { reconcileGaugeCharge } from "./cheatSettings.js";
 
 export class DualGaugeSystem {
   constructor() {

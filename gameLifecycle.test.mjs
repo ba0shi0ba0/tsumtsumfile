@@ -60,3 +60,78 @@ test('menu reset cleans active skill sessions, presentation locks and board modi
   assert.equal(game.timeUp, false);
   assert.equal(game.getBodyRadius(oldNode), oldNode.radius);
 });
+
+test('Game.destroy removes window, canvas and document event listeners idempotently', (t) => {
+  const windowListeners = new Map();
+  const canvasListeners = new Map();
+  const documentListeners = new Map();
+  const track = (map) => ({
+    addEventListener(type, fn) {
+      if (!map.has(type)) map.set(type, new Set());
+      map.get(type).add(fn);
+    },
+    removeEventListener(type, fn) {
+      map.get(type)?.delete(fn);
+    }
+  });
+  const originalWindow = globalThis.window;
+  const originalDocument = globalThis.document;
+  globalThis.window = { devicePixelRatio: 1, location: { search: '' }, ...track(windowListeners) };
+  globalThis.document = { documentElement: { dataset: {} }, ...track(documentListeners) };
+  t.after(() => {
+    if (originalWindow === undefined) delete globalThis.window;
+    else globalThis.window = originalWindow;
+    if (originalDocument === undefined) delete globalThis.document;
+    else globalThis.document = originalDocument;
+  });
+
+  const targetCanvas = { ...canvas(), ...track(canvasListeners) };
+  const game = new Game(targetCanvas, {
+    role: 'player',
+    inputEnabled: true,
+    persistenceEnabled: false,
+    managedLoop: true,
+    renderQualityMode: 'light'
+  });
+
+  assert.equal(windowListeners.get('resize')?.size, 1);
+  assert.equal(canvasListeners.get('pointerdown')?.size, 1);
+  assert.equal(canvasListeners.get('pointermove')?.size, 1);
+  assert.equal(canvasListeners.get('pointerup')?.size, 1);
+  assert.equal(canvasListeners.get('pointercancel')?.size, 1);
+  assert.equal(documentListeners.get('keydown')?.size, 1);
+
+  game.destroy();
+  game.destroy();
+
+  assert.equal(windowListeners.get('resize')?.size, 0);
+  assert.equal(canvasListeners.get('pointerdown')?.size, 0);
+  assert.equal(canvasListeners.get('pointermove')?.size, 0);
+  assert.equal(canvasListeners.get('pointerup')?.size, 0);
+  assert.equal(canvasListeners.get('pointercancel')?.size, 0);
+  assert.equal(documentListeners.get('keydown')?.size, 0);
+});
+
+test('UIRenderer caches static gradients per canvas context', async () => {
+  const { UIRenderer } = await import('./ui.js');
+  const renderer = new UIRenderer({
+    getRenderQualityProfile: () => ({ drawTextures: false, drawArtwork: false })
+  });
+  let created = 0;
+  const makeCtx = () => ({
+    createLinearGradient() {
+      created += 1;
+      return { id: created, addColorStop() {} };
+    }
+  });
+  const ctxA = makeCtx();
+  const ctxB = makeCtx();
+
+  const first = renderer.getCachedGradient(ctxA, 'fieldFill', (ctx) => ctx.createLinearGradient(0, 0, 0, 100));
+  const second = renderer.getCachedGradient(ctxA, 'fieldFill', (ctx) => ctx.createLinearGradient(0, 0, 0, 100));
+  const otherCtx = renderer.getCachedGradient(ctxB, 'fieldFill', (ctx) => ctx.createLinearGradient(0, 0, 0, 100));
+
+  assert.strictEqual(first, second);
+  assert.notStrictEqual(first, otherCtx);
+  assert.equal(created, 2);
+});

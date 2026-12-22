@@ -11,10 +11,10 @@ import {
   easeOutCubic,
   easeOutBack,
   drawStarPath
-} from './config.js?v=skill-visuals-1';
-import { drawTsumArtwork } from './tsumImages.js?v=render-quality-1';
-import { drawLiliaBat } from './lilia.js?v=skill-visuals-1';
-import { drawFinalBattleHookFace } from './finalBattleHook.js?v=final-battle-hook-1';
+} from './config.js';
+import { drawTsumArtwork } from './tsumImages.js';
+import { drawLiliaBat } from './lilia.js';
+import { drawFinalBattleHookFace } from './finalBattleHook.js';
 
 const FIELD_HEIGHT = FIELD_BOTTOM - FIELD_TOP;
 const CENTER_Y = (FIELD_TOP + FIELD_BOTTOM) * 0.5;

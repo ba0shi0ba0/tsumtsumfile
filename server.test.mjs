@@ -93,4 +93,11 @@ test("static server serves every Tsum PNG in parallel while an idle socket is op
     assert.equal(response.contentType, "image/png", name);
     assert.equal(response.bytes, expectedBytes, name);
   }
+
+  const jsonResponse = await request(port, "/package.json");
+  assert.equal(jsonResponse.status, 200);
+  assert.match(jsonResponse.contentType, /^application\/json/);
+
+  const traversalResponse = await request(port, "/%2e%2e%5ctsumtsumfile-outside/secret.txt");
+  assert.equal(traversalResponse.status, 403);
 });

@@ -1,6 +1,12 @@
 export const HIGH_BODY_COUNT_BROADPHASE_THRESHOLD = 81;
 
-const cellKey = (x, y) => `${x},${y}`;
+const CELL_KEY_OFFSET = 33554432;
+const CELL_KEY_STRIDE = 67108864;
+const cellKey = (x, y) => (
+  x >= -CELL_KEY_OFFSET && x < CELL_KEY_OFFSET && y >= -CELL_KEY_OFFSET && y < CELL_KEY_OFFSET
+    ? (x + CELL_KEY_OFFSET) * CELL_KEY_STRIDE + (y + CELL_KEY_OFFSET)
+    : `${x},${y}`
+);
 
 export function shouldUseHighBodyCountBroadphase({
   cheatActive = false,
