@@ -200,6 +200,7 @@ class RunLifecycleMixin {
     this.totalCleared = 0;
     this.coinBonus = 0;
     this.displayedCoinBonus = 0;
+    this.runElapsedSec = 0;
     this.expBonus = 0;
     this.namineSkillTimer = 0;
     this.postChainCleanupSessionIds = [];

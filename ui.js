@@ -1199,17 +1199,77 @@ export class UIRenderer {
       alpha: strongestOn ? 0.3 : 0.08
     });
 
+    if (this.game.aiLearningMode) {
+      ctx.save();
+      const stats = this.game.aiLearningStats || {};
+      const epsilon = typeof this.game.getAiLearningEpsilon === "function" ? this.game.getAiLearningEpsilon() : 0;
+      const qSize = this.game.aiQTable ? Object.keys(this.game.aiQTable).length : 0;
+      const autoRepeat = this.game.aiLearningAutoRepeat ? "ON" : "OFF";
+      const maxEpisodes = Number.isFinite(this.game.aiLearningMaxEpisodes) ? this.game.aiLearningMaxEpisodes : "INF";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillStyle = "rgba(255,255,255,0.28)";
+      ctx.font = '700 8px "Trebuchet MS", sans-serif';
+      ctx.fillText(`EP ${stats.episodes || 0}/${maxEpisodes}  Q ${qSize}  EPS ${epsilon.toFixed(2)}  BEST ${formatNumber(stats.bestScore || 0)}  AUTO ${autoRepeat}`, WIDTH * 0.5, 696);
+      ctx.restore();
+    } else {
+      this.drawCoinEfficiencyBadge(ctx);
+    }
+  }
+
+  drawCoinEfficiencyBadge(ctx) {
+    if (this.game.state !== "playing") {
+      return;
+    }
+    const elapsedSec = Math.max(0, Number(this.game.runElapsedSec) || 0);
+    const coinsPerMinute = typeof this.game.getCoinsPerMinute === "function"
+      ? this.game.getCoinsPerMinute()
+      : 0;
+    const badgeW = 158;
+    const badgeH = 21;
+    const badgeX = WIDTH * 0.5 - badgeW * 0.5;
+    const badgeY = 684.5;
+    const cy = badgeY + badgeH * 0.5;
+
     ctx.save();
-    const stats = this.game.aiLearningStats || {};
-    const epsilon = typeof this.game.getAiLearningEpsilon === "function" ? this.game.getAiLearningEpsilon() : 0;
-    const qSize = this.game.aiQTable ? Object.keys(this.game.aiQTable).length : 0;
-    const autoRepeat = this.game.aiLearningAutoRepeat ? "ON" : "OFF";
-    const maxEpisodes = Number.isFinite(this.game.aiLearningMaxEpisodes) ? this.game.aiLearningMaxEpisodes : "INF";
+    ctx.globalAlpha = 0.92;
+    makeRoundedRectPath(ctx, badgeX, badgeY, badgeW, badgeH, badgeH * 0.5);
+    const bgGrad = ctx.createLinearGradient(badgeX, badgeY, badgeX, badgeY + badgeH);
+    bgGrad.addColorStop(0, "rgba(18, 92, 146, 0.72)");
+    bgGrad.addColorStop(1, "rgba(6, 48, 92, 0.82)");
+    ctx.fillStyle = bgGrad;
+    ctx.fill();
+    ctx.strokeStyle = "rgba(190, 246, 255, 0.42)";
+    ctx.lineWidth = 1.2;
+    ctx.stroke();
+
+    // Small gold coin icon
+    const iconX = badgeX + 12;
+    ctx.fillStyle = "#ffd94a";
+    ctx.beginPath();
+    ctx.arc(iconX, cy, 6.2, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = "rgba(255, 250, 210, 0.85)";
+    ctx.lineWidth = 0.9;
+    ctx.stroke();
+    ctx.fillStyle = "#7d4300";
+    ctx.font = '900 7.5px "Trebuchet MS", sans-serif';
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
-    ctx.fillStyle = "rgba(255,255,255,0.08)";
-    ctx.font = '700 8px "Trebuchet MS", sans-serif';
-    ctx.fillText(`EP ${stats.episodes || 0}/${maxEpisodes}  Q ${qSize}  EPS ${epsilon.toFixed(2)}  BEST ${formatNumber(stats.bestScore || 0)}  AUTO ${autoRepeat}`, WIDTH * 0.5, 696);
+    ctx.fillText("$", iconX, cy + 0.4);
+
+    // Label
+    ctx.textAlign = "left";
+    ctx.fillStyle = "rgba(222, 248, 255, 0.88)";
+    ctx.font = '700 9.5px "Trebuchet MS", sans-serif';
+    ctx.fillText("コイン/分", badgeX + 22, cy + 0.5);
+
+    // Value
+    ctx.textAlign = "right";
+    ctx.fillStyle = elapsedSec > 0 ? "#fff1a3" : "rgba(255,255,255,0.65)";
+    ctx.font = '900 12px "Trebuchet MS", sans-serif';
+    const valueText = elapsedSec > 0 ? `${formatNumber(coinsPerMinute)}` : "--";
+    ctx.fillText(valueText, badgeX + badgeW - 10, cy + 0.5);
     ctx.restore();
   }
 

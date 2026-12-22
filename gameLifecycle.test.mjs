@@ -135,3 +135,37 @@ test('UIRenderer caches static gradients per canvas context', async () => {
   assert.notStrictEqual(first, otherCtx);
   assert.equal(created, 2);
 });
+
+test('getCoinsPerMinute tracks elapsed play time since startGame and pauses cleanly', (t) => {
+  const originalWindow = globalThis.window;
+  globalThis.window = { devicePixelRatio: 1, addEventListener() {}, location: { search: '' } };
+  t.after(() => {
+    if (originalWindow === undefined) delete globalThis.window;
+    else globalThis.window = originalWindow;
+  });
+  const game = new Game(canvas(), {
+    role: 'player',
+    inputEnabled: false,
+    persistenceEnabled: false,
+    managedLoop: true,
+    renderQualityMode: 'light'
+  });
+  game.startGame();
+  assert.equal(game.runElapsedSec, 0);
+  assert.equal(game.getCoinsPerMinute(), 0);
+
+  game.displayedCoinBonus = 300;
+  game.update(15);
+  assert.ok(Math.abs(game.runElapsedSec - 15) < 1e-6);
+  assert.equal(game.getCoinsPerMinute(), 1200);
+
+  game.paused = true;
+  game.update(10);
+  assert.ok(Math.abs(game.runElapsedSec - 15) < 1e-6);
+  assert.equal(game.getCoinsPerMinute(), 1200);
+
+  game.paused = false;
+  game.startGame();
+  assert.equal(game.runElapsedSec, 0);
+  assert.equal(game.getCoinsPerMinute(), 0);
+});

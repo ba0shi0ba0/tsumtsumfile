@@ -242,6 +242,7 @@ class Game {
     this.height = HEIGHT;
     this.state = "title";
     this.elapsed = 0;
+    this.runElapsedSec = 0;
     this.lastFrame = performance.now();
     this.physicsAccumulator = 0;
 
@@ -3481,6 +3482,10 @@ class Game {
       return;
     }
 
+    if (!this.timeUp) {
+      this.runElapsedSec = (Number(this.runElapsedSec) || 0) + Math.max(0, dt);
+    }
+
     // Coin collection is presentation time: it continues through skill timing
     // pauses, but respects the player's manual pause.
     this.updateCoinFlights?.(dt);
@@ -3739,6 +3744,15 @@ class Game {
 
   getDisplayedRunCoins() {
     return Math.max(0, Math.round(Number(this.displayedCoinBonus) || 0));
+  }
+
+  getCoinsPerMinute() {
+    const elapsedSec = Math.max(0, Number(this.runElapsedSec) || 0);
+    if (elapsedSec <= 0) {
+      return 0;
+    }
+    const coins = this.getDisplayedRunCoins();
+    return Math.round((coins / elapsedSec) * 60);
   }
 }
 
